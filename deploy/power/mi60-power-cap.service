@@ -1,0 +1,13 @@
+[Unit]
+Description=Cap Radeon Instinct MI60 power for the 120 V supply
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Keep in step with max_watts in $BASE/start.sh.
+ExecStart=/usr/local/sbin/mi60-power-cap 150
+TimeoutStartSec=240
+
+[Install]
+WantedBy=multi-user.target

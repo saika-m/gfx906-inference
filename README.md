@@ -1,0 +1,243 @@
+# gfx906-inference
+
+DeepSeek-V4.1-Flash-1214 with a 1M-token context on eight AMD Radeon Instinct MI60 cards (gfx906), served by
+[Project Maya](https://github.com/mw00/project-maya)'s DS4 engine on ROCm. Six conversations at once, about
+80 tokens/s single-stream decode and 450–500 tokens/s on cold prompt reads, on a 2016-era dual-Xeon server with
+spinning disks and a 120 V circuit.
+
+Everything needed to reproduce it is here: the start script and engine config, the power cap service, a small patch
+for Maya, the benchmark harness, and every measurement.
+
+```
+deploy/   start.sh, engine config, power/ (MI60 power cap service)
+bench/    dsbench.py (benchmark), variant.py (restart with a changed setting and benchmark), results.jsonl
+patches/  maya-v1.2.23-local.patch
+docs/     hardware.md (box, power, PCIe faults), clients.md (six conversations, cache hit rate, agent settings)
+```
+
+## Results
+
+Maya v1.2.23, every card capped at 150 W, `--parallel 6 --max-context 1048576`. Decode includes speculative
+decoding (DSpark drafter plus prompt lookup), sampling at temperature 1.0. Tokens per second unless noted.
+
+| Test | Before tuning | Tuned | Change |
+|---|---:|---:|---:|
+| Decode, one stream, code | 79.2 | 81.2 | +3% |
+| Decode, one stream, prose | 46.4 | 48.2 | +4% |
+| Cold read, 32K-token prompt | 296 | 451 | +52% |
+| Decode with 32K tokens in context | 72.3 | 79.9 | +11% |
+| Cold read, 129K-token prompt | 321 (6 min 45 s) | 498 (4 min 21 s) | +55% |
+| Decode with 129K tokens in context | 64.9 | 80.0 | +23% |
+| Five conversations decoding at once, total | 85.3 | 87.5 | +3% |
+| 32K cold read while three answers stream | 264 (125 s) | 454 (74 s) | +72% |
+
+Single-stream decode moves about ±8% between identical runs (code ranged 69–87 over five baseline runs), so the
+decode rows are "no worse, slightly better". The prompt-read gains are far outside the noise. The "before" column is
+the mean of two baseline runs; per-run numbers are in `bench/results.jsonl`.
+
+### Every setting tried
+
+| Run | Change from baseline | Code | Prose | 32K read | Decode @32K | 5 at once |
+|---|---|---:|---:|---:|---:|---:|
+| baseline (×2) | – | 79.2 | 46.4 | 296 | 72.3 | 85.3 |
+| dspark | `MAYA_DS4_DSPARK_CUM=0.35` `DS4_DSPARK_SAMPLE=1` `--dspark-conf 0.35` | 77.7 | 45.7 | 303 | 69.9 | 87.5 |
+| draftmax3 | `MAYA_DS4_DRAFT_MAX=3` | 74.0 | 45.7 | 316 | 78.0 | 78.7 |
+| split | `DS4_SPLIT=10,20,10@0` | 70.8 | 43.9 | 373 | 62.9 | 80.7 |
+| sdot4 | `DS4_INDEX_SDOT4=1` | 76.0 | 44.8 | 338 | 75.6 | 85.3 |
+| ardma | `MAYA_DS4_FLOW_AR_DMA=1` `DS4_AR_HOST=4` | 73.9 | 43.8 | 297 | 68.7 | 85.7 |
+| chunk8k | `MAYA_DS4_TP_BORROW=1` `--prefill-chunk 8192` | 78.5 | 42.0 | 409 | 68.0 | 86.0 |
+| eng32 | `DS4_ENGRAM_THREADS=32` (from 8) | 75.5 | 43.3 | 295 | 70.2 | 85.6 |
+| combo8k | sdot4 + chunk8k | 75.4 | 47.5 | 393 | 77.4 | 86.7 |
+| combo16k | sdot4 + borrow + `--prefill-chunk 16384` | 79.2 | 47.6 | 443 | 74.8 | 86.5 |
+| combo8k-dspark | combo8k + dspark | 80.7 | 48.7 | 447 | 61.8 | 88.7 |
+| **final** | combo16k + dspark | **81.2** | **48.2** | **451** | **79.9** | **87.5** |
+
+Code and prose are means of two or three runs; the depth tests are single runs, so treat ±10% there as noise.
+
+## What made the difference
+
+**1. Bigger prompt chunks on borrowed VRAM** (`--prefill-chunk 16384`, `MAYA_DS4_TP_BORROW=1`). About 30% of the
+expert weights (90 GB) do not fit in the 256 GB of VRAM and live in pinned RAM. Every prompt chunk streams those
+experts over PCIe 3.0 once, so a chunk four times larger moves a quarter of the bytes per token. Normally the chunk
+buffers would take VRAM from the experts for good and slow the decode. With borrowing, each GPU lends the last expert
+slots to the prompt only while a prompt is read, then copies those experts back: 24 GB in about 3 s from the page
+cache. That copy is why the start script locks every model file in RAM. From these disks the same copy would take
+minutes.
+
+**2. The sparse-attention indexer on int8 dot products** (`DS4_INDEX_SDOT4=1`). A gfx906-only path that scores the
+indexer's keys with the `sdot4` instruction. +14% on cold reads by itself. Answers change in the last bits like any
+change in rounding would; no visible quality difference.
+
+**3. Speculative decoding tuned for sampling at temperature 1** (`MAYA_DS4_DSPARK_CUM=0.35`,
+`DS4_DSPARK_SAMPLE=1`, `--dspark-conf 0.35`). Drafts come from the drafter's distribution instead of its argmax, and a
+window is verified only while the combined chance of keeping it stays above 35%. Same output distribution, a few
+percent more tokens per step, mostly visible with several conversations running.
+
+**4. Locking all model files in the page cache.** Not a speed setting on paper, but it is the reason restarts take
+2.5 minutes instead of over an hour, and why borrowing (1) costs nothing.
+
+### What did not help here
+
+- `MAYA_DS4_DRAFT_MAX=3`, which caps how many conversations draft per step: −8% total throughput with five
+  conversations. On this box drafting pays off even at five.
+- `DS4_SPLIT=10,20,10@0`, a three-way layer split: +26% on prompt reads, but −13% decode at depth and −5% with five
+  conversations. Bigger chunks gave more without the decode cost.
+- All-reduce over DMA or host sums (`MAYA_DS4_FLOW_AR_DMA`, `DS4_AR_HOST`) and more Engram threads: no change.
+- `DS4_LENT_RAM_GB` (pinned copies of borrowed experts): applies only to layers on one GPU, so it does nothing with
+  tensor-parallel groups. Locking the files covers the same need.
+- Not available on gfx906's wave64/HIP path: CUDA graphs and several fused kernels (`DS4_HC_FUSE`, `DS4_ROUTE_FUSE`).
+
+## Trade-off: answers pause while a long prompt is read
+
+`bench/dsbench.py --tests mix` streams three answers, then sends a fresh 32K-token prompt and records how the answers
+behave during the read.
+
+| Settings | Read time | Answers' longest pause | Answer events during the read |
+|---|---:|---:|---:|
+| baseline | 125 s | 41–66 s | 8.6 per second, all three together |
+| tuned, 8K chunks | 78 s | 45–77 s | 1.4 per second |
+| tuned, 16K chunks | 74 s | 62–72 s | 1.4 per second |
+
+Maya reads prompts in pieces of one chunk per pipeline stage, here 16384 × 2 = 32K tokens, and lets running answers
+write between pieces (`MAYA_DS4_READ_SHARE=20`: 20% of the time). A 32K piece takes about 70 s, so with these
+settings an answer can pause for that long while another conversation reads a large prompt. A prompt that fits in
+one piece never waits behind a longer read, and `MAYA_DS4_READ_SLOTS=2` lets two long reads take turns instead of
+queueing.
+
+For coding agents, where a sub-agent's turn only counts when it completes, finishing the read 50 s earlier wins.
+For interactive chat next to a heavy agent, drop `MAYA_DS4_TP_BORROW` and `--prefill-chunk`.
+
+## How the model sits on the box
+
+| Piece | Where | Size |
+|---|---|---|
+| Attention, shared weights, hot experts | VRAM, two tensor-parallel groups of four GPUs (`--tp 4`); layers split between the groups | 25–27 GB of experts per card |
+| Remaining 4,829 experts | pinned RAM, two NUMA halves, DMA'd to the GPUs during prompts, run on the CPUs during decode | 90 GB |
+| Engram tables (Q6_K) | RAM, page cache locked | 2× 81 GB |
+| DSpark drafter (IQ2_XXS experts, Q8_0 dense) | VRAM of the drafter's group, blocks spread over three cards | 4.3 GB |
+| KV for six 1M-token conversations | VRAM, reserved at load | 0.49 GB per card per conversation |
+
+`MAYA_DS4_TP_GGUF_UNEVEN=1` splits each expert's 2304-wide FFN in 256-value blocks (768/512 per member) so a
+GGUF quantization can be tensor-parallel at all. `DS4_REQUIRE_ALL_RAM=1` with `--mmap-experts off` makes the start
+fail rather than leave any expert on disk.
+
+## Stack
+
+- Ubuntu 22.04.5, kernel 6.8, amdgpu-dkms 6.10.5 (from the ROCm 6.3 driver repository)
+- ROCm from a [TheRock](https://github.com/ROCm/TheRock) nightly build that includes gfx906 (10.3.0a20261126),
+  unpacked into `$BASE/rocm`. No system ROCm install; Maya needs only ROCm's clang, HIP runtime and libraries in one
+  tree.
+- Project Maya v1.2.23, engine built for HIP gfx906
+- Model: [unsloth/DeepSeek-V4.1-Flash-1214-GGUF](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF)
+  `UD-Q4_K_XL`, with the Q6_K Engram tables, DSpark drafter and vision tower from
+  [peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF)
+  (Maya's manifest `tools/ds4/download_1214.json` pins the revisions and checksums)
+- vmtouch for page-cache locking
+
+## Deploy
+
+Paths below use `BASE=/opt/gfx906`. It needs room for about 470 GB of model files; the disks only matter for the
+first load.
+
+1. **Power cap** (120 V only, see `docs/hardware.md`):
+
+   ```sh
+   sudo install -m 755 deploy/power/mi60-power-cap /usr/local/sbin/
+   sudo install -m 644 deploy/power/mi60-power-cap.service /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl enable --now mi60-power-cap.service
+   ```
+
+   On 200–240 V, remove the cap check from `start.sh` instead.
+
+2. **ROCm**: unpack a TheRock dist tarball whose `share/therock/dist_info.json` lists gfx906 into `$BASE/rocm`.
+
+3. **Maya**:
+
+   ```sh
+   git clone https://github.com/mw00/project-maya $BASE/maya
+   cd $BASE/maya && git checkout v1.2.23
+   git apply /path/to/gfx906-inference/patches/maya-v1.2.23-local.patch   # optional, see below
+   ./maya.sh --help                                  # the first run creates .venv with Maya's Python dependencies
+   .venv/bin/cmake -S . -B build-hip -G Ninja -DCMAKE_BUILD_TYPE=Release \
+       -DMAYA_ENABLE_HIP=ON -DMAYA_PREFILL_MMQ=ON -DCMAKE_HIP_ARCHITECTURES=gfx906 -DGPU_TARGETS=gfx906 \
+       -DCMAKE_PREFIX_PATH=$BASE/rocm -DCMAKE_HIP_COMPILER=$BASE/rocm/llvm/bin/clang++
+   .venv/bin/cmake --build build-hip --target maya-ds4
+   ```
+
+   The build takes about five minutes on 20 cores.
+
+4. **Model files** into `$BASE/models/DeepSeek-V4.1-Flash-1214-GGUF/`:
+
+   ```sh
+   M=$BASE/models/DeepSeek-V4.1-Flash-1214-GGUF
+   hf download unsloth/DeepSeek-V4.1-Flash-1214-GGUF --include 'UD-Q4_K_XL/*' \
+       --exclude '*00008-of-00009.gguf' --local-dir $M
+   hf download peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF \
+       --include 'Maya-XS/*-0000[45]-of-00005.gguf' 'dspark/*' 'vision/*' --local-dir $M
+   mkdir -p $M/Engram-Q6_K && mv $M/Maya-XS/*.gguf $M/Engram-Q6_K/
+   cd $BASE/maya && .venv/bin/python tools/ds4/pack_gguf.py --model $M/UD-Q4_K_XL \
+       --engram $M/Engram-Q6_K --without DeepSeek-V4.1-Flash-1214-UD-Q4_K_XL-00008-of-00009.gguf \
+       --drafter $M/dspark/dspark-xs2.json --vision $M/vision
+   ```
+
+   Shard 8 of the unsloth set holds only Engram tables; Maya's Q6_K tables replace it, saving 80 GB.
+
+5. **Start**:
+
+   ```sh
+   cp deploy/start.sh $BASE/start.sh
+   cp deploy/maya-deepseek-1214-hip.json $BASE/maya/
+   sudo apt install vmtouch
+   $BASE/start.sh 6
+   journalctl --user -u deepseek-1214 -f        # "Locked ..." lines, then Maya's log
+   curl -s http://127.0.0.1:8080/health
+   ```
+
+   The first start reads about 463 GB from disk. After that, `systemctl --user stop deepseek-1214 &&
+   $BASE/start.sh 6` is back in about 2.5 minutes.
+
+### Engine config
+
+`deploy/maya-deepseek-1214-hip.json`. The settings that are not Maya defaults:
+
+| Setting | Why |
+|---|---|
+| `--tp 4`, `DS4_FLOW_TP=1`, `MAYA_DS4_TP_GGUF_UNEVEN=1` | two tensor-parallel groups of four, each member streaming its own part of the experts a prompt picks |
+| `--mmap-experts off`, `DS4_REQUIRE_ALL_RAM=1`, `DS4_COPY_NUMA=2`, `DS4_FLOW_COPY_DMA=1` | every CPU-side expert copied to pinned RAM on both sockets and DMA'd from there |
+| `--prefill-chunk 16384`, `MAYA_DS4_TP_BORROW=1` | see "What made the difference" |
+| `DS4_INDEX_SDOT4=1` | gfx906 int8 indexer |
+| `--dspark on`, `--dspark-conf 0.35`, `MAYA_DS4_DSPARK_CUM=0.35`, `DS4_DSPARK_SAMPLE=1`, `MAYA_DS4_DRAFT_COST=0` | speculative decoding tuned for temperature 1 |
+| `DS4_YOCO_FLOW=1` | the YOCO prompt skip on the layer split as well |
+| `DS4_EG_LATE=0` | with six conversations, starting the layers before every Engram row arrived caused stalls |
+| `ROCBLAS_USE_HIPBLASLT=0`, `DS4_LT=0` | hipBLASLt has no gfx906 kernels |
+| `HSA_ENABLE_SDMA=1` | DMA engines for host copies |
+| `--parallel 6`, `MAYA_DS4_SLOT_*`, `MAYA_DS4_READ_SLOTS=2`, `MAYA_DS4_READ_SHARE=20` | six conversations, kept across restarts; two prompt reads take turns, running answers keep 20% of the time while one is read |
+| `MAYA_DS4_RESTORE_POINTS=12`, `MAYA_DS4_HISTORY_MARKS=1`, `MAYA_DS4_PREFIX_KEEP=8` | cache hits for agents, see `docs/clients.md` |
+| `MAYA_DS4_LOAD_DROP_CACHE=0` | keep the locked page cache |
+| `--reserve-mib 1536` | VRAM headroom per card for the start and the requests |
+
+### The patch
+
+`patches/maya-v1.2.23-local.patch` adds `MAYA_DS4_HISTORY_MARKS` (extra restore points before the last turn of a
+rebuilt chat) and fixes the dashboard's live speed and context readouts. Without it the config still runs; the
+history-marks variable is simply ignored. Upstream: [mw00/project-maya#1828](https://github.com/mw00/project-maya/pull/1828).
+
+## Benchmarks
+
+```sh
+cd bench
+BASE=/opt/gfx906 python dsbench.py --label mine --out results.jsonl                       # code, prose, deep 32K, team of 5
+BASE=/opt/gfx906 python dsbench.py --label mine --out results.jsonl --tests deep --depth 131072
+BASE=/opt/gfx906 python dsbench.py --label mine --out results.jsonl --tests mix --mix 3
+BASE=/opt/gfx906 python variant.py try1 DS4_INDEX_SDOT4=1 --arg --prefill-chunk 8192 --repeat 3
+python summarize.py results.jsonl
+```
+
+`variant.py` copies the engine config with the changes given (`KEY=VALUE`, `KEY=-` to remove, `--arg FLAG VALUE`,
+`--arg FLAG -`), restarts the service on the copy, waits for health and runs the benchmark. The config in use is
+never edited. Long prompts are built from Maya's own source code with a random header, so every deep test is a
+cold read.
+
+## License
+
+MIT. Maya is MIT licensed by its authors; the model weights carry their own licenses.

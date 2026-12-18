@@ -1,0 +1,544 @@
+diff --git a/docs/SETTINGS.md b/docs/SETTINGS.md
+index 8d4d1c8..544464d 100644
+--- a/docs/SETTINGS.md
++++ b/docs/SETTINGS.md
+@@ -2391,6 +2391,7 @@ the first read of the chat 16.7 -> 17.7 s.
+ | Setting | Default | |
+ | --- | --- | --- |
+ | `MAYA_DS4_RESTORE_POINTS` | 4 | `N` (1-16): the server asks for the points, and the engine keeps up to N a conversation besides its three - the least recently used gives way, the shared start last - in RAM, in every conversation it holds and in every kept conversation's slot; `0`: no GEN line carries them, the engine as before |
++| `MAYA_DS4_HISTORY_MARKS` | off | `1`: when a multi-turn chat is rebuilt, also keep restore points 4K, 8K, 16K and so on before the final user or tool turn, outside the shared start. Earlier edits can then resume closer to the change even after a single long read. Extra cuts can slow the first read. The same `MAYA_DS4_RESTORE_POINTS` cap applies; `0` disables all of them. |
+ | `MAYA_DS4_RESTORE_TAIL` | 512 | how many tokens before the prompt's end the tail point sits; `0`: no tail point |
+ | `MAYA_DS4_RESTORE_TAIL_AUTO` | 1 | the engine leaves the tail point out where it measured its cost higher than reading its tokens again (above); `0`: kept on every read, as before |
+ | `MAYA_DS4_MARKS_INSIDE` | on (1) | `0`: the read stops at every point, as before |
+diff --git a/serve/server.py b/serve/server.py
+index 9a63a63..be340ff 100644
+--- a/serve/server.py
++++ b/serve/server.py
+@@ -1201,6 +1201,25 @@ def deepseek_restore_points(ids, user_id, system_id=None, tail=512, least=RESTOR
+     return out
+ 
+ 
++def _ds4_history_marks(points: dict) -> None:
++    """Keep rollback positions inside a re-sent multi-turn history, not just at its latest user turn.
++
++    A large rebuild can cross hundreds of turns in a single GEN. Raising the mark cap alone does not
++    put checkpoints in that gap. Spend most of the extra marks near recent edits; mark_plan skips
++    positions already covered by the resumed state and moves any inside a picture to its start.
++    """
++    marks = points.get("marks")
++    if not marks:
++        return
++    last = marks[-1]
++    floor = points.get("shared", 0) + 4096
++    gap = 4096
++    while last - gap >= floor:
++        marks.append(last - gap)
++        gap *= 2
++    marks.reverse()
++
++
+ def ling_restore_points(ids, human_seq, tail=512, least=RESTORE_LEAST) -> dict:
+     """Ling-3.2-air restore points: shared system+tools prefix (first <role>HUMAN</role>), last user turn,
+     and optional tail point before the end.  maya-ling also checkpoints every 16K and persists restore points."""
+@@ -2504,6 +2523,8 @@ class Vision:
+     def load(source: str) -> bytes:
+         if source.startswith("data:"):
+             return base64.b64decode(source.split(",", 1)[1])
++        if os.environ.get("MAYA_INLINE_MEDIA_ONLY") == "1":
++            raise ValueError("Upload the image or video inline as a data URL; server paths and URLs are disabled.")
+         if source.startswith(("http://", "https://")):
+             req = urllib.request.Request(source, headers={"User-Agent": "maya"})
+             with urllib.request.urlopen(req, timeout=60) as r:
+@@ -3428,6 +3449,7 @@ class RequestStat:
+ 
+     def __init__(self):
+         self.first_token = None
++        self.status = {}                               # this request's counters and phase, even when another owns /status
+         self.spec_off = False                           # it asked for no drafting (spec=1)
+         self.base = None                                # (time, generated) at the window's start: the rate counts from it
+         self.samples = collections.deque(maxlen=4096)   # the samples inside the window, oldest first
+@@ -3486,7 +3508,8 @@ class Service:
+         self.status = {"busy": False, "queued": 0}      # GET /status: what the model is doing right now
+         self.active = 0                                 # requests with the engine now (several: READY multi=<n>)
+         self.current_requests: set[RequestStat] = set()  # the requests decoding now: first token to the end of run()
+-        self.latest_request: RequestStat | None = None  # the request that last got the engine
++        self._running: list[RequestStat] = []           # in admission order, including requests in prefill
++        self.latest_request: RequestStat | None = None  # newest request still holding a slot
+         self.history = collections.deque(maxlen=500)    # the last finished requests, newest last (GET /metrics)
+         # since the server started (the Monitor's totals, issue #35)
+         self.totals = {"since": time.time(), "requests": 0, "prompt_tokens": 0, "reused": 0, "output_tokens": 0,
+@@ -4521,10 +4544,10 @@ class Service:
+                 "prompt_read": None, "prompt_total": None, "generated": s.get("generated") if s.get("busy") else None,
+                 "max_tokens": s.get("max_tokens") if s.get("busy") else None,
+                 "elapsed_s": round(now - s["started"], 1) if s.get("busy") and s.get("started") else None,
+-                "tok_s": round(rate, 1) if state == "generating" else None,
++                "tok_s": round(rate, 1) if writing else None,
+                 "tok_s_mean": round(self._tok_s_mean(), 1) if state == "generating" else None,
+                 "prefill_tok_s_mean": getattr(self.engine, "prefill_tok_s_mean", None) if s.get("busy") else None,
+-                "tok_s_window_s": RATE_WINDOW_S if state == "generating" else None}
++                "tok_s_window_s": RATE_WINDOW_S if writing else None}
+         if state == "reading" and progress:
+             live["prompt_read"], live["prompt_total"] = progress[0], progress[1]
+         # the prompt the conversation cache already held (the Monitor's Context bar), from the engine's PP lines
+@@ -5094,9 +5117,32 @@ class Service:
+             print(f"[maya] a malformed tool call, sent on as written instead of failing the answer "
+                   f"({len(body)} characters): {body!r}", flush=True)
+ 
++    def _activate(self, stat):
++        """With status_lock held, focus the newly acquired slot. Only the queue count is shared."""
++        self._running.append(stat)
++        self.active = len(self._running)
++        self.latest_request = stat
++        stat.status.update(busy=True, queued=self.status["queued"])
++        self.status = stat.status
++        if stat.first_token is not None:                # resuming after a fair slice
++            self.current_requests.add(stat)
++        self.touch_telemetry()
++
++    def _deactivate(self, stat):
++        """Restore the newest surviving slot when a shorter overlapping request finishes."""
++        self.current_requests.discard(stat)
++        self._running.remove(stat)
++        self.active = len(self._running)
++        self.latest_request = self._running[-1] if self._running else None
++        if self.latest_request is None:
++            self.status["busy"] = False
++        else:
++            self.latest_request.status["queued"] = self.status["queued"]
++            self.status = self.latest_request.status
++
+     def _note(self, n, evs, stat):
+         with self.status_lock:
+-            s = self.status
++            s = stat.status
+             s["generated"] = n
+             now = time.time()
+             if stat.first_token is None:
+@@ -5650,11 +5696,9 @@ class Service:
+                     continue
+                 break
+             with self.status_lock:
+-                mine = dict(self.status)
+-                stat.clear()                            # queued again: not decoding, so no part of the live rate
+-                self.active -= 1
++                stat.clear()
++                self._deactivate(stat)
+                 hold[1] = False
+-                self.status["busy"] = self.active > 0
+                 self.status["queued"] += 1
+             waiting = self.fifo.waiting()
+             place = self.fifo.yield_place(units=1)      # in line, and the place free, in one step: behind whoever waits now
+@@ -5673,12 +5717,9 @@ class Service:
+                 with self.status_lock:
+                     self.status["queued"] -= 1
+             with self.status_lock:
+-                self.active += 1
+-                self.touch_telemetry()
++                stat.status["generated"] = len(produced)
++                self._activate(stat)
+                 hold[1] = True
+-                self.status.update({k: mine[k] for k in ("busy", "phase", "prompt_tokens", "started", "tool", "tail",
+-                                                         "max_tokens") if k in mine},
+-                                   generated=len(produced))
+             if self.stopping or cancel.is_set():
+                 break
+             if hasattr(self.engine, "alive") and not self.engine.alive():   # it died in the request in between
+@@ -5825,13 +5866,11 @@ class Service:
+                 self.ensure_engine()   # after an idle unload, or issue #27: it died in an earlier request
+                 self.engine_for(self.alone_reason(sampling, emb))   # (two GPUs: what runs on the AMD GPU alone)
+                 with self.status_lock:
+-                    self.status.update(busy=True, phase="reading the prompt", prompt_tokens=len(ids), generated=0,
+-                                       started=time.time(), tool=None, tail="", max_tokens=max_new)
+-                    self.latest_request = stat
+-                    self.active += 1
+-                    self.touch_telemetry()
++                    my_started = time.time()
++                    stat.status.update(phase="reading the prompt", prompt_tokens=len(ids), generated=0,
++                                       started=my_started, tool=None, tail="", max_tokens=max_new)
++                    self._activate(stat)
+                     counted = hold[1] = True
+-                    my_started = self.status["started"]
+                     self.last_request_at = time.time()
+                 before = getattr(self.engine, "last", None)
+                 last_print = time.time()
+@@ -5906,6 +5945,8 @@ class Service:
+                     pts = (deepseek_restore_points_fast if prompt_memo_on() and isinstance(ids, list)
+                            else deepseek_restore_points)(ids, self.ds_user_id, self.ds_system_id, tail)
+                     if pts:
++                        if os.environ.get("MAYA_DS4_HISTORY_MARKS") == "1":
++                            _ds4_history_marks(pts)
+                         sampling = {**(sampling or {}), "_restore": pts}
+                 elif on and getattr(self.template, "ling", False) and self.ling_human_seq:
+                     pts = ling_restore_points(ids, self.ling_human_seq, tail)
+@@ -6325,7 +6366,9 @@ class Service:
+                 Path(emb).unlink(missing_ok=True)
+             book = None                                 # (the savings' count: after the lock, it writes a file)
+             with self.status_lock:
+-                self.current_requests.discard(stat)
++                if hold[1]:
++                    self._deactivate(stat)
++                    hold[1] = False
+                 if counted:
+                     # only this request's DONE counts: same object means no DONE arrived (death, error, disconnect);
+                     # over all its engine calls (#1058: a continuation's DONE alone read the whole answer as cached)
+@@ -6397,10 +6440,6 @@ class Service:
+                         print(f"[maya] raw: {self.tok.decode(raw_ids)!r}", flush=True)
+                 if queued:                              # never started (a cancel, an error while waiting): not waiting now
+                     self.status["queued"] -= 1
+-                if hold[1]:
+-                    hold[1] = False
+-                    self.active -= 1
+-                self.status["busy"] = self.active > 0
+             if book is not None and self.savings is not None:
+                 self.savings.add(*book[:3], who=book[3])
+         was = parser.state
+@@ -8541,7 +8580,7 @@ SERVER_ENV = ("MAYA_ENGINE_STALL_S", "MAYA_REQUEST_QUIET_S", "MAYA_DRAIN_S", "MA
+               "MAYA_MAX_BODY_MIB", "MAYA_FAIR_SLICE_S", "MAYA_DS4_KEEP_THINKING",
+               "MAYA_SERVER_LOG", "MAYA_GLM_THINK_RESERVE", "MAYA_GLM_ROLE_STOP", "MAYA_LOOP_GUARD", "MAYA_QUEUE_PING_S",
+               "MAYA_UPDATE_CHECK", "MAYA_PACK_TEMPLATE", "MAYA_GLM_ANSWER_RESERVE",
+-              "MAYA_REUSE_CHECK") + RESPONSE_ENV_KEYS + \
++              "MAYA_REUSE_CHECK", "MAYA_DS4_HISTORY_MARKS") + RESPONSE_ENV_KEYS + \
+     tuple(maya_names.read_as(k) for k in ("MAYA_DS4_RESTORE_POINTS", "MAYA_DS4_RESTORE_TAIL"))
+ 
+ 
+diff --git a/serve/test_dashboard.py b/serve/test_dashboard.py
+index 307d194..6b020f9 100644
+--- a/serve/test_dashboard.py
++++ b/serve/test_dashboard.py
+@@ -929,6 +929,21 @@ console.log(JSON.stringify({
+         self.assertEqual(got["rest"]["fallback"], "CUDA and the rest")
+         self.assertEqual(got["names"], ["RX 7900 XTX", "Radeon 8065S", "Radeon", "RTX 3090"])
+ 
++    def test_decode_rate_during_overlapping_requests(self):
++        got = self.node("""
++const m = {requests: [{output_tokens: 2, decode_tok_s: 12}], history: {tok_s: [59, 61]}};
++const view = live => sv.decodeView({...m, live});
++console.log(JSON.stringify([
++  view({state: "reading", active: 1, writing: 1, tok_s: null}),
++  view({state: "reading", active: 2, writing: 1, tok_s: 0}),
++  view({state: "generating", active: 2, writing: 2, tok_s: 93}),
++  view({state: "reading", active: 1, writing: 0}),
++  view({state: "idle", active: 0, writing: 0})
++]));""")
++        self.assertEqual([row["rate"] for row in got], [61, 0, 93, None, 12])
++        self.assertIn("Total", got[2]["label"])
++        self.assertIn("2 tokens", got[4]["label"])
++
+     def test_speculation_says_off_waiting_or_the_acceptance(self):
+         # the Monitor's Speculation, three states: off (no drafter, or the request asked for none: "off" in the field and
+         # in the figure), drafting on with nothing drafted yet ("-", never a fake 0%), drafting on with drafts (accepted of
+diff --git a/serve/test_ds4_restore_points.py b/serve/test_ds4_restore_points.py
+index 72dc2d6..5a0c854 100644
+--- a/serve/test_ds4_restore_points.py
++++ b/serve/test_ds4_restore_points.py
+@@ -179,6 +179,33 @@ class RestorePoints(unittest.TestCase):
+         self.assertNotIn("marks", sampling["_restore"])
+         self.assertIn(f"tail={len(self.engine.last_prompt) - 100}", StrataEngine.sampling_keys(sampling).split())
+ 
++    def test_rebuilt_agent_history_leaves_a_point_before_an_earlier_edit(self):
++        # After a cold or partial rebuild there are no earlier requests to have made per-turn marks.
++        history = self.chat()
++        history[1]["content"] = "report " * 36000 + "old" + " end" * 1300
++        updated = self.chat()
++        updated[1]["content"] = history[1]["content"].replace("old", "new")
++        other = self.ids(updated)
++        for memo in ("0", "1"):
++            with self.subTest(memo=memo):
++                ids, sampling = self.run_request(history, {ON: "12", "MAYA_DS4_HISTORY_MARKS": "1",
++                                                           "MAYA_PROMPT_MEMO": memo})
++                pts = sampling["_restore"]
++                same = lcp(ids, other)
++                usable = max([pts["shared"]] + [p for p in pts["marks"] if p <= same])
++                self.assertLess(same - usable, 8192)
++                self.assertGreater(usable, pts["shared"])
++                self.assertEqual(pts["marks"][-1], self.points(ids)["marks"][-1])
++                self.assertTrue(all(pts["shared"] < p < len(ids) for p in pts["marks"]))
++                self.assertLessEqual(len(pts["marks"]) + 1, 12)
++
++    def test_history_marks_do_not_split_a_standalone_document_or_override_off(self):
++        env = {ON: "12", "MAYA_DS4_HISTORY_MARKS": "1"}
++        ids, sampling = self.run_request(self.chat()[:2], env)
++        self.assertEqual(sampling["_restore"], self.points(ids))
++        _, off = self.run_request(self.chat(), {**env, ON: "0"})
++        self.assertNotIn("_restore", off)
++
+     def test_a_prompt_with_pictures_gets_them_too(self):
+         # #1007: a client that sends only its newest picture leaves the history at the one before's place, near the
+         # end; with no point before it, every picture's prompt was read again from token 0.  The engine moves a point
+diff --git a/serve/test_server.py b/serve/test_server.py
+index 9524cf0..fe17b02 100644
+--- a/serve/test_server.py
++++ b/serve/test_server.py
+@@ -1662,6 +1662,26 @@ class LiveRateBursts(unittest.TestCase):
+         live = svc.metrics()["live"]
+         self.assertEqual((live["active"], live["writing"]), (3, 2))
+ 
++    def test_shorter_request_finishes_while_first_is_still_writing(self):
++        tok = ByteTokenizer()
++        engine = MockEngine(tok, [ANSWER, "7"], max_context=CTX)
++        svc = Service(engine, tok, ChatTemplate(ROOT / "serve/chat_template.jinja"))
++        svc.fifo.set_capacity(2)
++        first = svc.run([1] * 78, False, None, 128, {}, threading.Event())
++        try:
++            for _ in range(8):
++                next(first)
++            before = svc.metrics()["live"]
++            list(svc.run([2] * 17, False, None, 24, {}, threading.Event()))
++            live = svc.metrics()["live"]
++            self.assertEqual((live["state"], live["writing"], live["active"]), ("generating", 1, 1))
++            self.assertEqual((live["prompt_tokens"], live["max_tokens"]), (78, 128))
++            self.assertEqual(live["generated"], before["generated"])
++            self.assertGreater(live["tok_s"], 0)
++        finally:
++            first.close()
++        self.assertEqual(svc.metrics()["live"]["state"], "idle")
++
+     def test_no_rate_once_a_request_has_left(self):
+         tok = ByteTokenizer()
+         svc = Service(MockEngine(tok, "x", max_context=CTX), tok, ChatTemplate(ROOT / "serve/chat_template.jinja"))
+diff --git a/serve/web/chat-view.js b/serve/web/chat-view.js
+index 206aadc..cb5b4c6 100644
+--- a/serve/web/chat-view.js
++++ b/serve/web/chat-view.js
+@@ -4,7 +4,7 @@
+ import {Component, html, useEffect, useLayoutEffect, useRef, useState} from "./preact.js";
+ import {SPRITE, coarse, ctxfmt, esc, fmt, isPhone, modelName, timeStr, tokfmt} from "./lib.js";
+ import {LEVELS, P, PRESET_NAMES, S, copyText, emit, presetOf, savePrefs, thinkPill, thinkTitles} from "./state.js";
+-import {mcpOn} from "./server.js";
++import {decodeView, mcpOn} from "./server.js";
+ import {addFiles, cancelEdit, chatView, ctxMeter, editMessage, focusInput, levelLeftAtDefault, newChat, painters,
+         regenerate, removeAttachment, scrollDown, send, setThinking, stopAnswer, thinkingOf, updateCtxMeter} from "./chats.js";
+ import {markdown, onCodeClick, patchHtml, streamingMarkdown} from "./md.js";
+@@ -336,13 +336,14 @@ function ThinkingPopover({open, close, anchor, below}) {
+ }
+ 
+ function PlusMenu({open, close, anchor, pickFiles}) {
+-  const servers = (S.mcp.servers || []).length;
++  const servers = S.mcp.servers || [];
++  const label = (servers.length === 1 && servers[0].info?.name) || "MCP tools";
+   return html`<${Menu} open=${open} onClose=${close} anchor=${anchor} label="Add" align="left" width=${270} cls="plus-menu">
+     <${MenuItem} icon="attach" label="Select file" onClick=${() => { close(); pickFiles(); }}/>
+-    ${servers ? html`<${MenuSep}/>
++    ${servers.length ? html`<${MenuSep}/>
+       <button type="button" role="menuitemcheckbox" aria-checked=${String(P.mcp !== false)} class="menu__item"
+         onClick=${() => savePrefs({mcp: P.mcp === false})}>
+-        <${Icon} name="tool" sm/><span class="menu__label">MCP tools<span class="menu__hint">${S.mcp.tools ? `${fmt(S.mcp.tools)} tools the model may call` : "no server connected yet"}</span></span>
++        <${Icon} name="tool" sm/><span class="menu__label">${label}<span class="menu__hint">${S.mcp.tools ? `${fmt(S.mcp.tools)} ${S.mcp.tools === 1 ? "tool" : "tools"} available` : "no server connected yet"}</span></span>
+         <span class="switch switch--sm" aria-hidden="true" data-on=${String(P.mcp !== false)}><span class="switch__knob"></span></span></button>` : null}
+   <//>`;
+ }
+@@ -416,12 +417,12 @@ function note() {
+ function ModelCard({phone}) {
+   const h = S.health || {}, m = S.metrics, st = status(true);
+   const ready = S.conn === "ok" && st.text === "Idle";
+-  const last = m && (m.requests || [])[0], sv = m && m.savings;
++  const decode = decodeView(m), sv = m && m.savings;
+   const name = h.model_label || modelName(h.model) || "The model", state = ready ? "Ready" : st.text;
+   const pill = html`<span class=${`pill pill--${ready ? "ok" : st.tone}`}><i class="status__dot"></i>${state}</span>`;
+   if (phone) {   // (the whole card a button: the name, then its state and the facts on one line, short)
+     // (the speed and what it saved; the context size when there is neither yet - a narrow line has room for two)
+-    let facts = [last && last.decode_tok_s ? `${fmt(last.decode_tok_s, last.decode_tok_s < 10 ? 1 : 0)} tok/s` : null,
++    let facts = [decode.rate != null ? `${decode.label} · ${fmt(decode.rate, decode.rate < 10 ? 1 : 0)} tok/s` : null,
+                  sv && sv.priced ? `${usd(sv.usd)} saved` : null].filter(Boolean);
+     if (!facts.length && h.max_context) facts = [`${ctxfmt(h.max_context)} context`];
+     return html`<button type="button" class="model-card model-card--phone" onClick=${() => showView("models")}
+@@ -433,7 +434,7 @@ function ModelCard({phone}) {
+       <${Icon} name="chevron-right" sm/></button>`;
+   }
+   const facts = [h.max_context ? ["Context", ctxfmt(h.max_context)] : null,
+-                 last && last.decode_tok_s ? ["Last answer", `${fmt(last.decode_tok_s, 1)} tok/s`] : null,
++                 decode.rate != null ? [decode.label, `${fmt(decode.rate, 1)} tok/s`] : null,
+                  h.model ? ["Images", h.images ? "on" : "off"] : null,
+                  sv && sv.priced ? ["Saved", usd(sv.usd)] : null].filter(Boolean);
+   return html`<section class="model-card" aria-label="The model">
+diff --git a/serve/web/index.html b/serve/web/index.html
+index 9e0fb6c..328c2f0 100644
+--- a/serve/web/index.html
++++ b/serve/web/index.html
+@@ -5,7 +5,7 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+ <meta name="theme-color" content="#19191d">
+ <title>Project Maya</title>
+-<link rel="manifest" href="web/manifest.webmanifest">
++<link rel="manifest" href="web/manifest.webmanifest" crossorigin="use-credentials">
+ <link rel="icon" href="web/icon-32.png" type="image/png" sizes="32x32">
+ <link rel="icon" href="web/icon-192.png" type="image/png" sizes="192x192">
+ <link rel="apple-touch-icon" href="web/icon-180.png">
+diff --git a/serve/web/monitor.js b/serve/web/monitor.js
+index 9dc4d1c..db113e7 100644
+--- a/serve/web/monitor.js
++++ b/serve/web/monitor.js
+@@ -3,7 +3,7 @@
+ import {html, useRef, useState} from "./preact.js";
+ import {GIB, ago, ctxfmt, fmt, gb, isPhone, kfmt, rate, store} from "./lib.js";
+ import {S, copyText, emit, toast} from "./state.js";
+-import {fetchReport, qwen4moeOnCpu, reqAll, speculationView, tierShares} from "./server.js";
++import {decodeView, fetchReport, qwen4moeOnCpu, reqAll, speculationView, tierShares} from "./server.js";
+ import {newChat} from "./chats.js";
+ import {setSide, status} from "./sidebar.js";
+ import {Icon} from "./ui.js";
+@@ -69,9 +69,8 @@ function prefillPeak(m) {
+ 
+ function Throughput({m}) {
+   const live = m.live || {}, h = m.history || {}, last = (m.requests || [])[0], eng = m.engine || {}, tn = m.tiers && m.tiers.now;
+-  const gen = live.state === "generating";
+-  const many = live.active > 1;                  // several answers at once (--parallel): their total, the graph's newest point
+-  const speed = many ? (h.tok_s || []).at(-1) : gen ? live.tok_s : last ? last.decode_tok_s : null;
++  const {rate: speed, label: decodeLabel, writing} = decodeView(m);
++  const gen = writing > 0, many = writing > 1;
+   // prefill: the engine's rate over the tokens it read (not the reused prefix): the peak of the reading this page saw
+   // (prefillPeak), else live while a request runs, else the last request's final rate
+   const pk = prefillPeak(m);
+@@ -98,7 +97,7 @@ function Throughput({m}) {
+   return html`<section class="card card--wide tp" aria-label="Throughput">
+     <div class="card__head"><span class="card__title">Throughput</span>${a || b ? html`<span class="card__sub">the last minute</span>` : null}</div>
+     <div class="speeds">
+-      <div class="speed"><span class="speed__label"><i class="key key--line"></i>Decode · ${many ? `${live.writing} writing` : gen ? "writing now" : live.state === "reading" ? "reading the prompt" : last ? "last request" : "waiting for a request"}</span>
++      <div class="speed" title="Live: generated tokens over the last five seconds, summed across writers. Last: engine decode time only, excluding prompt reading."><span class="speed__label"><i class="key key--line"></i>Decode · ${decodeLabel}</span>
+         <div class="speed__row"><span class="speed__big num">${speed == null ? "–" : fmt(speed, 1)}<small>tok/s</small></span>
+           ${/* the peak beside the live Decode (below it on a phone), small: a reference, not a second headline */ ""}
+           <span class="speed__peak num" title=${peak ? `The highest decode speed since Maya started: ${fmt(peak.tok_s, 1)} tok/s at ${at}, ${fmt(peak.tokens)} tokens into the answer. Live speeds and finished answers count, from 32 tokens on.`
+@@ -175,6 +174,7 @@ function ContextCard({m}) {
+   if (!max) return null;
+   const running = live.state === "reading" || live.state === "generating";
+   let prompt = 0, reused = null, written = 0, what = "";
++  if (running && live.prompt_tokens == null) return null;
+   if (running) {
+     prompt = live.prompt_tokens || 0; reused = live.prompt_reused; written = live.generated || 0;
+     what = live.active > 1 ? `the newest of ${fmt(live.active)} answers being written` : "the request being answered";
+diff --git a/serve/web/server.js b/serve/web/server.js
+index 0e7f7ba..8bb00af 100644
+--- a/serve/web/server.js
++++ b/serve/web/server.js
+@@ -49,6 +49,13 @@ export async function poll() {
+       if (!keyWarned) { keyWarned = true; toast("warn", "API key needed", "This server needs a key: add it in Settings › Connect your tools.", 6000); }
+     } else if (r.ok) {
+       S.metrics = await r.json();
++      const live = S.metrics.live;
++      // All occupied slots are writing: any remaining prompt progress belongs to a finished slot.
++      if (live.state === "reading" && live.writing > 0 && live.writing === live.active) {
++        live.state = "generating";
++        live.prompt_read = live.prompt_total = live.prompt_reused = live.prefill_tok_s_mean = null;
++        live.max_tokens = live.elapsed_s = live.prompt_tokens = null;
++      }
+       S.conn = "ok";
+       fails = 0;
+       const rl = S.metrics.reload;
+@@ -66,6 +73,19 @@ export async function poll() {
+ document.addEventListener("visibilitychange", () => { if (!document.hidden) emit(); });
+ 
+ // ------------------------------------------------------------------ Monitor figures that are computed (unit-tested)
++// Decode belongs to all writers, not necessarily the newest request (which may still be reading).
++export function decodeView(m) {
++  const live = m?.live || {}, last = m?.requests?.[0];
++  const writing = live.writing ?? Number(live.state === "generating");
++  if (writing) {
++    const rate = live.tok_s ?? m.history?.tok_s?.at(-1);
++    return {rate, label: writing > 1 ? `Total · ${writing} writing` : "Live", writing};
++  }
++  if (live.state === "reading") return {rate: null, label: "Reading prompt", writing};
++  if (last) return {rate: last.decode_tok_s, label: `Last · ${fmt(last.output_tokens)} tokens`, writing};
++  return {rate: null, label: "Waiting", writing};
++}
++
+ // The Speculation card: which drafters the engine runs with (the server's engine.speculation, empty: none) and how many of
+ // the tokens they drafted the model kept - live while an answer is written (the engine's STAT draft_acc / draft_off, the
+ // drafts since the request began), else the last answer's (its DONE line).  Three states, never a made-up 0%:
+diff --git a/serve/web/sidebar.js b/serve/web/sidebar.js
+index a2da673..48ba806 100644
+--- a/serve/web/sidebar.js
++++ b/serve/web/sidebar.js
+@@ -3,6 +3,7 @@
+ import {html, useEffect, useLayoutEffect, useMemo, useRef, useState} from "./preact.js";
+ import {MOD, SUPPORT_URL, api, ctxfmt, dayGroup, fmt, isPhone, modelName, relTime, store} from "./lib.js";
+ import {S, confirmDialog, emit, toast} from "./state.js";
++import {decodeView} from "./server.js";
+ import {chatInstructions, chatTitle, deleteChat, exportChat, moveToFolder, newChat, newFolder, openChat, pinChat,
+         renameChat, renameFolder, deleteFolder, toggleFolder} from "./chats.js";
+ import {Icon, Kbd, MayaMark, Menu, MenuItem, MenuLabel, MenuSep, ModelLogo, trapTab, useDismiss} from "./ui.js";
+@@ -22,14 +23,15 @@ export function status(plain = false) {
+   if (S.reload) return {tone: "info", text: "Reloading"};
+   if (!m) return {tone: "muted", text: "Connecting…"};
+   if (live.queued > 0) return {tone: "warn", text: `${live.queued} queued`};
++  if (live.writing || live.state === "generating") {
++    const {rate, writing} = decodeView(m);
++    const many = writing > 1 && !plain ? ` total · ${writing} writing` : "";
++    return {tone: "accent", text: (rate != null && !plain ? `Writing · ${fmt(rate, 1)} tok/s` : "Writing") + many};
++  }
+   if (live.state === "reading") {
+     const pct = live.prompt_total && !plain ? Math.round((100 * live.prompt_read) / live.prompt_total) : null;
+     return {tone: "info", text: pct != null ? `Reading · ${pct}%` : "Reading"};
+   }
+-  if (live.state === "generating") {
+-    const many = live.active > 1 && !plain ? ` · ${live.active} at once` : "";   // (--parallel: answers written together)
+-    return {tone: "accent", text: (live.tok_s && !plain ? `Writing · ${fmt(live.tok_s, 1)} tok/s` : "Writing") + many};
+-  }
+   return {tone: "muted", text: ["Idle", plain ? "" : ctx].filter(Boolean).join(" · ")};
+ }
+ 
+diff --git a/serve/web/state.js b/serve/web/state.js
+index 7da004c..ada4e67 100644
+--- a/serve/web/state.js
++++ b/serve/web/state.js
+@@ -139,7 +139,7 @@ export function setScheme(c) {
+ // "Medium" was GLM's High and its "High" GLM's Max: they are translated once (thinking_v 2)
+ // (the penalties: blank, none sent - no model has any as a standard; its user may set them)
+ export const DEFAULTS = {thinking: "high", temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, max: "", seed: "", show: true,
+-                         mcp: true, system: "", sys_default: false, thinking_v: 2,
++                         mcp: false, system: "", sys_default: false, thinking_v: 2,
+                          repetition_penalty: "", frequency_penalty: "", presence_penalty: ""};
+ export const PENALTIES = ["repetition_penalty", "frequency_penalty", "presence_penalty"];
+ // CYBER-FROST-3.8-PS (Qwen3.8's template, thinking always on): Off (the think block closed the way its Qwen base writes
+diff --git a/tools/setup_dash.py b/tools/setup_dash.py
+index 5f3761f..79195e8 100644
+--- a/tools/setup_dash.py
++++ b/tools/setup_dash.py
+@@ -156,17 +156,24 @@ def speed(m: dict, width: int):
+     live, h, eng, totals = m.get("live") or {}, m.get("history") or {}, m.get("engine") or {}, m.get("totals") or {}
+     last = (m.get("requests") or [None])[0]
+     tn, state = (m.get("tiers") or {}).get("now"), live.get("state")
+-    gen, reading = state == "generating", state == "reading"
+-    rate = live.get("tok_s") if gen else last and last.get("decode_tok_s")
++    writing = live.get("writing", int(state == "generating"))
++    gen = writing > 0
++    reading = state == "reading" and (not gen or writing < live.get("active", writing))
++    if gen:
++        rate = live.get("tok_s")
++        if rate is None and h.get("tok_s"):
++            rate = h["tok_s"][-1]
++    else:
++        rate = None if reading else last and last.get("decode_tok_s")
+     prefill = live.get("prefill_tok_s_mean") if state != "idle" else last and prefill_rate(last)
+     side = [Text("tok/s", f"bold {MUTED}"),
+-            Text("decode · " + ("writing now" if gen else "reading the prompt" if reading else
+-                                "last request" if last else "waiting for a request"), MUTED),
++            Text("decode · " + (f"total · {writing} writing" if writing > 1 else "writing now" if gen else
++                                "reading the prompt" if reading else "last request" if last else "waiting for a request"), MUTED),
+             Text.assemble(("prefill ", MUTED), (fmt(prefill), f"bold {INK}"), (" tok/s", MUTED)), Text("")]
+     digits = big(fmt(rate, 1).replace(",", "") if rate is not None else "-")
+     lines = [Text.assemble(gradient(row, "bold"), "   ", s) for row, s in zip(digits, side)]
+     lines.append(spark(h.get("tok_s"), width))
+-    if state == "reading":
++    if reading:
+         what = (f"{fmt(live.get('prompt_read'))} / {fmt(live.get('prompt_total'))} prompt tokens"
+                 if live.get("prompt_total") else f"{fmt(live.get('prompt_tokens'))} prompt tokens")
+         badge, tone, frac = "Reading", INFO_TEXT, (live.get("prompt_read") or 0) / max(1, live.get("prompt_total") or 1)
+diff --git a/tools/test_setup_dash.py b/tools/test_setup_dash.py
+index cbff9ae..792c849 100644
+--- a/tools/test_setup_dash.py
++++ b/tools/test_setup_dash.py
+@@ -70,6 +70,14 @@ class Boxes(unittest.TestCase):
+             self.assertIn(want, out)
+         self.assertEqual(len(D.big("28.5")), 4)          # (the speed in font8x8, as the logo)
+ 
++    def test_decode_while_a_shorter_request_loses_focus(self):
++        live = dict(METRICS["live"], active=1, writing=1, state="reading", tok_s=None)
++        m = dict(METRICS, live=live, history={"tok_s": [54.0, 61.2]})
++        out = text(D.speed(m, 56))
++        self.assertIn("writing now", out)
++        self.assertIn("Answering", out)
++        self.assertEqual(out, text(D.speed(dict(m, live=dict(live, state="generating", tok_s=61.2)), 56)))
++
+     def test_where_the_experts_live(self):
+         out = text(D.tiers(METRICS, 56))
+         for want in ("VRAM", "5,210", "40.2 GB", "Pinned RAM", "11,850", "SSD only", "2,396", "From RAM", "0.62"):

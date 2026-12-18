@@ -1,0 +1,53 @@
+#!/bin/sh
+# Cap every Radeon Instinct MI60 (PCI 1002:66a1) once amdgpu has created its hwmon node.
+# On 120 V the host's two PSUs give 1000 W each; eight MI60s at their 225 W default leave no headroom.
+# Usage: mi60-power-cap WATTS. Runs as root at boot from mi60-power-cap.service.
+set -eu
+sys=${MI60_SYSFS:-/sys}
+watts=${1:-}
+case $watts in '' | *[!0-9]*) echo "usage: $0 WATTS" >&2; exit 2 ;; esac
+want=$((watts * 1000000))
+end=$(($(date +%s) + ${MI60_CAP_WAIT:-180}))
+
+mi60s() {
+    for d in "$sys"/bus/pci/devices/*; do
+        if [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] && [ "$(cat "$d/device" 2>/dev/null)" = 0x66a1 ]; then
+            echo "$d"
+        fi
+    done
+}
+
+cap_file() {
+    for f in "$1"/hwmon/hwmon*/power1_cap; do
+        if [ -e "$f" ]; then echo "$f"; fi
+    done
+}
+
+# amdgpu probes the cards one after another; wait until each enumerated MI60 has its power file.
+while :; do
+    total=0 ready=0
+    for d in $(mi60s); do
+        total=$((total + 1))
+        if [ -n "$(cap_file "$d")" ]; then ready=$((ready + 1)); fi
+    done
+    if [ "$total" -gt 0 ] && [ "$ready" -eq "$total" ]; then break; fi
+    if [ "$(date +%s)" -ge "$end" ]; then break; fi
+    sleep 2
+done
+
+fail=0 n=0
+for d in $(mi60s); do
+    n=$((n + 1))
+    id=${d##*/}
+    f=$(cap_file "$d")
+    if [ -z "$f" ]; then echo "$id: no power1_cap; the driver did not set it up" >&2; fail=1; continue; fi
+    max=$(cat "${f}_max" 2>/dev/null || true)
+    case $max in '' | *[!0-9]*) echo "$id: power1_cap_max unreadable" >&2; fail=1; continue ;; esac
+    if [ "$want" -gt "$max" ]; then echo "$id: $watts W is above its $max uW maximum" >&2; fail=1; continue; fi
+    if ! (printf '%s\n' "$want" > "$f") 2>/dev/null; then echo "$id: write refused" >&2; fail=1; continue; fi
+    got=$(cat "$f" 2>/dev/null || true)
+    if [ "$got" != "$want" ]; then echo "$id: cap reads '${got}', not $want" >&2; fail=1; continue; fi
+    echo "$id: power cap $watts W"
+done
+if [ "$n" -eq 0 ]; then echo "no MI60 found" >&2; fail=1; fi
+exit "$fail"
