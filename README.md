@@ -85,7 +85,25 @@ percent more tokens per step, mostly visible with several conversations running.
 - All-reduce over DMA or host sums (`MAYA_DS4_FLOW_AR_DMA`, `DS4_AR_HOST`) and more Engram threads: no change.
 - `DS4_LENT_RAM_GB` (pinned copies of borrowed experts): applies only to layers on one GPU, so it does nothing with
   tensor-parallel groups. Locking the files covers the same need.
-- Not available on gfx906's wave64/HIP path: CUDA graphs and several fused kernels (`DS4_HC_FUSE`, `DS4_ROUTE_FUSE`).
+
+### Fused decode kernels on gfx906
+
+Stock Maya refuses the fused decode kernels on wave64 builds: `DS4_HC_FUSE` and `DS4_ROUTE_FUSE` stop the start,
+and `DS4_DECODE_TRIM` stays at 12 instead of 15. All results above ran that way.
+[mixa3607's ML-gfx906 fusion patch](https://github.com/mixa3607/ML-gfx906/blob/master/project-maya/build-context/patch/v1.2.22/001-gfx906-fusion.patch)
+removes those guards and turns the HIP defaults on for gfx906 too (thanks to @mixa3607). It is written for v1.2.22
+and applies cleanly to v1.2.23:
+
+```sh
+cd $BASE/maya
+curl -fsSLO https://raw.githubusercontent.com/mixa3607/ML-gfx906/master/project-maya/build-context/patch/v1.2.22/001-gfx906-fusion.patch
+git apply 001-gfx906-fusion.patch      # then rebuild maya-ds4 (Deploy, step 3)
+```
+
+The ML-gfx906 build also compiles with `-DCMAKE_HIP_FLAGS="-mllvm -amdgpu-sched-strategy=max-ilp"`.
+
+`MAYA_DS4_GRAPHS` (decode windows replayed as graphs) is a separate matter: Maya keeps it off on every HIP build, and
+it also stays off while some experts run on the CPU lane.
 
 ## Trade-off: answers pause while a long prompt is read
 
