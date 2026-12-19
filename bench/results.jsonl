@@ -106,3 +106,262 @@
 {"label": "final-mix", "test": "mix", "time": "05:52:38", "clients": 3, "depth": 32768, "read_wall": 73.68, "read_tps": 453.8, "read": 32601, "max_gap_s": [61.91, 71.94, 70.19], "events_during": [49, 33, 22], "events_per_s": 1.41, "alive": [true, true, true]}
 {"label": "chunk8-mix", "test": "mix", "time": "05:57:10", "clients": 3, "depth": 32768, "read_wall": 77.91, "read_tps": 426.4, "read": 32600, "max_gap_s": [44.59, 51.97, 77.07], "events_during": [36, 34, 42], "events_per_s": 1.44, "alive": [true, true, true]}
 {"label": "base-mix", "test": "mix", "time": "06:02:23", "clients": 3, "depth": 32768, "read_wall": 124.74, "read_tps": 264.3, "read": 32601, "max_gap_s": [40.64, 40.64, 65.92], "events_during": [449, 367, 259], "events_per_s": 8.62, "alive": [true, true, true]}
+{"label": "now", "test": "check", "time": "18:32:12", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "now", "test": "check", "time": "18:32:12", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "now", "test": "check", "time": "18:32:13", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "now", "test": "check", "time": "18:33:26", "q": "needle@32768", "ok": true, "answer": "88714579", "prefill_tps": 450.9}
+{"label": "now", "test": "code", "time": "18:33:36", "run": 0, "wall": 10.485, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 48.7, "out": 640, "decode_tps": 66.4, "drafts": 609, "kept": 506}
+{"label": "now", "test": "code", "time": "18:33:44", "run": 1, "wall": 7.965, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 19.2, "out": 640, "decode_tps": 81.0, "drafts": 605, "kept": 511}
+{"label": "now", "test": "code", "time": "18:33:52", "run": 2, "wall": 7.396, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 27.9, "out": 640, "decode_tps": 87.1, "drafts": 587, "kept": 518}
+{"label": "now", "test": "prose", "time": "18:34:06", "run": 0, "wall": 14.495, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 82.2, "out": 640, "decode_tps": 45.2, "drafts": 493, "kept": 356}
+{"label": "now", "test": "prose", "time": "18:34:18", "run": 1, "wall": 12.348, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 20.4, "out": 640, "decode_tps": 52.1, "drafts": 498, "kept": 369}
+{"label": "now", "test": "prose", "time": "18:34:32", "run": 2, "wall": 13.762, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 27.8, "out": 640, "decode_tps": 46.7, "drafts": 492, "kept": 318}
+{"label": "now", "test": "deep-cold", "time": "18:35:45", "depth": 32768, "wall": 72.561, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 456.1, "out": 48, "decode_tps": 48.7, "drafts": 34, "kept": 29}
+{"label": "now", "test": "deep-follow", "time": "18:35:52", "depth": 32768, "wall": 6.954, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 82.7, "out": 512, "decode_tps": 77.1, "drafts": 463, "kept": 414}
+{"label": "now", "test": "team", "time": "18:36:14", "clients": 5, "wall": 21.89, "total_out": 1904, "aggregate_tps": 86.97, "per_request_decode": [19.4, 18.4, 18.1, 19.0, 18.6], "drafts": 1354, "kept": 1240}
+{"label": "fuse", "test": "check", "time": "18:39:37", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "fuse", "test": "check", "time": "18:39:38", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "fuse", "test": "check", "time": "18:39:38", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "fuse", "test": "check", "time": "18:40:52", "q": "needle@32768", "ok": true, "answer": "31843503", "prefill_tps": 444.7}
+{"label": "fuse", "test": "code", "time": "18:41:04", "run": 0, "wall": 11.7, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 17.9, "out": 640, "decode_tps": 68.1, "drafts": 598, "kept": 511}
+{"label": "fuse", "test": "code", "time": "18:41:13", "run": 1, "wall": 9.324, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 19.8, "out": 640, "decode_tps": 69.1, "drafts": 604, "kept": 486}
+{"label": "fuse", "test": "code", "time": "18:41:20", "run": 2, "wall": 7.495, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 28.2, "out": 640, "decode_tps": 85.9, "drafts": 577, "kept": 515}
+{"label": "fuse", "test": "prose", "time": "18:41:38", "run": 0, "wall": 17.586, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 66.2, "out": 640, "decode_tps": 37.2, "drafts": 483, "kept": 327}
+{"label": "fuse", "test": "prose", "time": "18:41:50", "run": 1, "wall": 12.168, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 20.8, "out": 640, "decode_tps": 52.8, "drafts": 481, "kept": 364}
+{"label": "fuse", "test": "prose", "time": "18:42:03", "run": 2, "wall": 12.384, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 26.5, "out": 640, "decode_tps": 51.9, "drafts": 498, "kept": 350}
+{"label": "fuse", "test": "deep-cold", "time": "18:43:16", "depth": 32768, "wall": 73.313, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 451.0, "out": 48, "decode_tps": 52.0, "drafts": 36, "kept": 32}
+{"label": "fuse", "test": "deep-follow", "time": "18:43:23", "depth": 32768, "wall": 6.952, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 70.2, "out": 512, "decode_tps": 77.7, "drafts": 461, "kept": 412}
+{"label": "fuse", "test": "team", "time": "18:43:45", "clients": 5, "wall": 22.36, "total_out": 1904, "aggregate_tps": 85.17, "per_request_decode": [18.2, 17.5, 19.4, 18.7, 18.7], "drafts": 1403, "kept": 1220}
+{"label": "fuse-rf2", "test": "check", "time": "18:47:03", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "fuse-rf2", "test": "check", "time": "18:47:04", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "fuse-rf2", "test": "check", "time": "18:47:04", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "fuse-rf2", "test": "check", "time": "18:48:18", "q": "needle@32768", "ok": true, "answer": "95927257", "prefill_tps": 444.2}
+{"label": "fuse-rf2", "test": "code", "time": "18:48:29", "run": 0, "wall": 11.11, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 17.6, "out": 640, "decode_tps": 73.0, "drafts": 595, "kept": 517}
+{"label": "fuse-rf2", "test": "code", "time": "18:48:38", "run": 1, "wall": 8.533, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 18.4, "out": 640, "decode_tps": 75.6, "drafts": 609, "kept": 500}
+{"label": "fuse-rf2", "test": "code", "time": "18:48:45", "run": 2, "wall": 7.612, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 28.9, "out": 640, "decode_tps": 84.5, "drafts": 611, "kept": 513}
+{"label": "fuse-rf2", "test": "prose", "time": "18:49:01", "run": 0, "wall": 15.895, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 61.6, "out": 640, "decode_tps": 41.4, "drafts": 481, "kept": 345}
+{"label": "fuse-rf2", "test": "prose", "time": "18:49:14", "run": 1, "wall": 12.743, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 20.7, "out": 640, "decode_tps": 50.5, "drafts": 485, "kept": 350}
+{"label": "fuse-rf2", "test": "prose", "time": "18:49:27", "run": 2, "wall": 13.101, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 27.1, "out": 640, "decode_tps": 49.0, "drafts": 486, "kept": 329}
+{"label": "fuse-rf2", "test": "deep-cold", "time": "18:50:41", "depth": 32768, "wall": 74.223, "prompt": 32601, "cached": 0, "read": 32601, "prefill_tps": 446.2, "out": 48, "decode_tps": 45.2, "drafts": 37, "kept": 29}
+{"label": "fuse-rf2", "test": "deep-follow", "time": "18:50:48", "depth": 32768, "wall": 7.025, "prompt": 32671, "cached": 32648, "read": 23, "prefill_tps": 69.2, "out": 512, "decode_tps": 76.9, "drafts": 463, "kept": 415}
+{"label": "fuse-rf2", "test": "team", "time": "18:51:10", "clients": 5, "wall": 22.04, "total_out": 1920, "aggregate_tps": 87.11, "per_request_decode": [17.6, 18.6, 18.8, 18.0, 18.2], "drafts": 1372, "kept": 1232}
+{"label": "fuse-rf1", "test": "check", "time": "18:54:28", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "fuse-rf1", "test": "check", "time": "18:54:28", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "fuse-rf1", "test": "check", "time": "18:54:29", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "fuse-rf1", "test": "check", "time": "18:55:44", "q": "needle@32768", "ok": true, "answer": "98173445", "prefill_tps": 434.7}
+{"label": "fuse-rf1", "test": "code", "time": "18:55:57", "run": 0, "wall": 12.511, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 13.1, "out": 640, "decode_tps": 68.3, "drafts": 612, "kept": 512}
+{"label": "fuse-rf1", "test": "code", "time": "18:56:05", "run": 1, "wall": 7.997, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 19.8, "out": 640, "decode_tps": 80.6, "drafts": 582, "kept": 512}
+{"label": "fuse-rf1", "test": "code", "time": "18:56:13", "run": 2, "wall": 7.986, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 29.1, "out": 640, "decode_tps": 80.6, "drafts": 597, "kept": 506}
+{"label": "fuse-rf1", "test": "prose", "time": "18:56:28", "run": 0, "wall": 15.406, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 64.2, "out": 640, "decode_tps": 42.7, "drafts": 512, "kept": 362}
+{"label": "fuse-rf1", "test": "prose", "time": "18:56:40", "run": 1, "wall": 12.182, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 20.7, "out": 640, "decode_tps": 52.8, "drafts": 504, "kept": 365}
+{"label": "fuse-rf1", "test": "prose", "time": "18:56:53", "run": 2, "wall": 12.12, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 27.8, "out": 640, "decode_tps": 53.0, "drafts": 508, "kept": 364}
+{"label": "fuse-rf1", "test": "deep-cold", "time": "18:58:06", "depth": 32768, "wall": 73.501, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 450.7, "out": 48, "decode_tps": 44.8, "drafts": 31, "kept": 26}
+{"label": "fuse-rf1", "test": "deep-follow", "time": "18:58:13", "depth": 32768, "wall": 6.8, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 71.1, "out": 512, "decode_tps": 79.5, "drafts": 445, "kept": 413}
+{"label": "fuse-rf1", "test": "team", "time": "18:58:35", "clients": 5, "wall": 22.52, "total_out": 1920, "aggregate_tps": 85.26, "per_request_decode": [17.2, 18.3, 17.8, 18.4, 18.5], "drafts": 1401, "kept": 1223}
+{"label": "ilp", "test": "check", "time": "19:02:06", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "ilp", "test": "check", "time": "19:02:06", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "ilp", "test": "check", "time": "19:02:07", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "ilp", "test": "check", "time": "19:03:24", "q": "needle@32768", "ok": true, "answer": "39407574", "prefill_tps": 425.6}
+{"label": "ilp", "test": "code", "time": "19:03:36", "run": 0, "wall": 11.682, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 21.3, "out": 640, "decode_tps": 65.7, "drafts": 612, "kept": 516}
+{"label": "ilp", "test": "code", "time": "19:03:45", "run": 1, "wall": 9.576, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 17.9, "out": 640, "decode_tps": 67.3, "drafts": 602, "kept": 501}
+{"label": "ilp", "test": "code", "time": "19:03:54", "run": 2, "wall": 8.768, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 27.7, "out": 640, "decode_tps": 73.4, "drafts": 583, "kept": 514}
+{"label": "ilp", "test": "prose", "time": "19:04:10", "run": 0, "wall": 15.669, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 71.0, "out": 640, "decode_tps": 41.8, "drafts": 504, "kept": 357}
+{"label": "ilp", "test": "prose", "time": "19:04:24", "run": 1, "wall": 14.623, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 20.4, "out": 640, "decode_tps": 43.9, "drafts": 480, "kept": 326}
+{"label": "ilp", "test": "prose", "time": "19:04:38", "run": 2, "wall": 13.396, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 27.0, "out": 640, "decode_tps": 47.9, "drafts": 480, "kept": 354}
+{"label": "ilp", "test": "deep-cold", "time": "19:05:55", "depth": 32768, "wall": 77.591, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 426.7, "out": 48, "decode_tps": 43.6, "drafts": 37, "kept": 28}
+{"label": "ilp", "test": "deep-follow", "time": "19:06:03", "depth": 32768, "wall": 7.524, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 73.0, "out": 512, "decode_tps": 71.4, "drafts": 461, "kept": 416}
+{"label": "ilp", "test": "team", "time": "19:06:28", "clients": 5, "wall": 24.63, "total_out": 1920, "aggregate_tps": 77.96, "per_request_decode": [15.9, 16.2, 16.5, 16.8, 16.5], "drafts": 1362, "kept": 1246}
+{"label": "mm", "test": "check", "time": "19:09:15", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm", "test": "check", "time": "19:09:15", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm", "test": "check", "time": "19:09:16", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm", "test": "check", "time": "19:10:09", "q": "needle@32768", "ok": true, "answer": "32286066", "prefill_tps": 617.5}
+{"label": "mm", "test": "code", "time": "19:10:16", "run": 0, "wall": 7.485, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 63.3, "out": 640, "decode_tps": 93.8, "drafts": 606, "kept": 507}
+{"label": "mm", "test": "code", "time": "19:10:23", "run": 1, "wall": 6.709, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.4, "out": 640, "decode_tps": 96.2, "drafts": 602, "kept": 510}
+{"label": "mm", "test": "code", "time": "19:10:30", "run": 2, "wall": 7.007, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 29.4, "out": 640, "decode_tps": 92.0, "drafts": 598, "kept": 501}
+{"label": "mm", "test": "prose", "time": "19:10:42", "run": 0, "wall": 12.39, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 38.7, "out": 640, "decode_tps": 54.7, "drafts": 500, "kept": 350}
+{"label": "mm", "test": "prose", "time": "19:10:53", "run": 1, "wall": 10.316, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 21.1, "out": 640, "decode_tps": 62.4, "drafts": 489, "kept": 377}
+{"label": "mm", "test": "prose", "time": "19:11:04", "run": 2, "wall": 10.807, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 26.0, "out": 640, "decode_tps": 59.5, "drafts": 483, "kept": 360}
+{"label": "mm", "test": "deep-cold", "time": "19:11:57", "depth": 32768, "wall": 53.089, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 626.0, "out": 48, "decode_tps": 52.7, "drafts": 41, "kept": 27}
+{"label": "mm", "test": "deep-follow", "time": "19:12:04", "depth": 32768, "wall": 7.043, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 48.3, "out": 512, "decode_tps": 78.4, "drafts": 458, "kept": 381}
+{"label": "mm", "test": "team", "time": "19:12:23", "clients": 5, "wall": 19.58, "total_out": 1920, "aggregate_tps": 98.04, "per_request_decode": [20.6, 20.7, 21.3, 21.7, 22.5], "drafts": 1359, "kept": 1248}
+{"label": "mm-fuse", "test": "check", "time": "19:15:07", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-fuse", "test": "check", "time": "19:15:08", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-fuse", "test": "check", "time": "19:15:09", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-fuse", "test": "check", "time": "19:16:02", "q": "needle@32768", "ok": true, "answer": "50596624", "prefill_tps": 612.3}
+{"label": "mm-fuse", "test": "code", "time": "19:16:09", "run": 0, "wall": 7.04, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 69.2, "out": 640, "decode_tps": 99.5, "drafts": 607, "kept": 513}
+{"label": "mm-fuse", "test": "code", "time": "19:16:15", "run": 1, "wall": 6.301, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.4, "out": 640, "decode_tps": 102.4, "drafts": 580, "kept": 515}
+{"label": "mm-fuse", "test": "code", "time": "19:16:22", "run": 2, "wall": 6.726, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 29.9, "out": 640, "decode_tps": 95.8, "drafts": 589, "kept": 502}
+{"label": "mm-fuse", "test": "prose", "time": "19:16:33", "run": 0, "wall": 10.714, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 54.9, "out": 640, "decode_tps": 62.6, "drafts": 498, "kept": 375}
+{"label": "mm-fuse", "test": "prose", "time": "19:16:43", "run": 1, "wall": 10.276, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 21.4, "out": 640, "decode_tps": 62.6, "drafts": 469, "kept": 361}
+{"label": "mm-fuse", "test": "prose", "time": "19:16:55", "run": 2, "wall": 11.794, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 29.4, "out": 640, "decode_tps": 54.5, "drafts": 449, "kept": 311}
+{"label": "mm-fuse", "test": "deep-cold", "time": "19:17:48", "depth": 32768, "wall": 53.35, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 622.0, "out": 48, "decode_tps": 57.9, "drafts": 42, "kept": 28}
+{"label": "mm-fuse", "test": "deep-follow", "time": "19:17:54", "depth": 32768, "wall": 5.946, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 48.4, "out": 512, "decode_tps": 94.2, "drafts": 475, "kept": 411}
+{"label": "mm-fuse", "test": "team", "time": "19:18:14", "clients": 5, "wall": 19.56, "total_out": 1920, "aggregate_tps": 98.18, "per_request_decode": [20.4, 20.5, 21.7, 21.0, 22.6], "drafts": 1351, "kept": 1243}
+{"label": "mm-fuse-rf2", "test": "check", "time": "19:20:58", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-fuse-rf2", "test": "check", "time": "19:20:59", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-fuse-rf2", "test": "check", "time": "19:20:59", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-fuse-rf2", "test": "check", "time": "19:21:52", "q": "needle@32768", "ok": true, "answer": "47960272", "prefill_tps": 618.9}
+{"label": "mm-fuse-rf2", "test": "code", "time": "19:21:59", "run": 0, "wall": 7.117, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 69.2, "out": 640, "decode_tps": 98.4, "drafts": 614, "kept": 513}
+{"label": "mm-fuse-rf2", "test": "code", "time": "19:22:06", "run": 1, "wall": 6.35, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.0, "out": 640, "decode_tps": 101.7, "drafts": 586, "kept": 514}
+{"label": "mm-fuse-rf2", "test": "code", "time": "19:22:12", "run": 2, "wall": 6.281, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 29.8, "out": 640, "decode_tps": 102.6, "drafts": 571, "kept": 515}
+{"label": "mm-fuse-rf2", "test": "prose", "time": "19:22:24", "run": 0, "wall": 12.218, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 49.8, "out": 640, "decode_tps": 54.8, "drafts": 474, "kept": 329}
+{"label": "mm-fuse-rf2", "test": "prose", "time": "19:22:35", "run": 1, "wall": 10.901, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 21.9, "out": 640, "decode_tps": 59.0, "drafts": 476, "kept": 345}
+{"label": "mm-fuse-rf2", "test": "prose", "time": "19:22:46", "run": 2, "wall": 10.793, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 29.6, "out": 640, "decode_tps": 59.5, "drafts": 473, "kept": 345}
+{"label": "mm-fuse-rf2", "test": "deep-cold", "time": "19:23:39", "depth": 32768, "wall": 53.459, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 619.8, "out": 48, "decode_tps": 62.9, "drafts": 38, "kept": 30}
+{"label": "mm-fuse-rf2", "test": "deep-follow", "time": "19:23:46", "depth": 32768, "wall": 7.023, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 43.7, "out": 512, "decode_tps": 79.2, "drafts": 473, "kept": 380}
+{"label": "mm-fuse-rf2", "test": "team", "time": "19:24:07", "clients": 5, "wall": 20.06, "total_out": 1920, "aggregate_tps": 95.72, "per_request_decode": [19.6, 20.4, 21.1, 22.2, 21.8], "drafts": 1365, "kept": 1241}
+{"label": "mm-s10", "test": "check", "time": "19:27:58", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-s10", "test": "check", "time": "19:27:58", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-s10", "test": "check", "time": "19:27:59", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-s10", "test": "check", "time": "19:28:51", "q": "needle@32768", "ok": true, "answer": "70231903", "prefill_tps": 628.6}
+{"label": "mm-s10", "test": "code", "time": "19:28:57", "run": 0, "wall": 6.483, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 84.3, "out": 640, "decode_tps": 107.0, "drafts": 571, "kept": 522}
+{"label": "mm-s10", "test": "code", "time": "19:29:04", "run": 1, "wall": 6.447, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.6, "out": 640, "decode_tps": 100.1, "drafts": 610, "kept": 513}
+{"label": "mm-s10", "test": "code", "time": "19:29:11", "run": 2, "wall": 7.209, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.6, "out": 640, "decode_tps": 89.3, "drafts": 625, "kept": 490}
+{"label": "mm-s10", "test": "prose", "time": "19:29:22", "run": 0, "wall": 11.499, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 70.2, "out": 640, "decode_tps": 57.6, "drafts": 461, "kept": 329}
+{"label": "mm-s10", "test": "prose", "time": "19:29:33", "run": 1, "wall": 10.747, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.3, "out": 640, "decode_tps": 59.9, "drafts": 469, "kept": 342}
+{"label": "mm-s10", "test": "prose", "time": "19:29:43", "run": 2, "wall": 10.25, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 30.2, "out": 640, "decode_tps": 62.7, "drafts": 518, "kept": 368}
+{"label": "mm-s10", "test": "deep-cold", "time": "19:30:36", "depth": 32768, "wall": 52.457, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 634.2, "out": 48, "decode_tps": 51.8, "drafts": 38, "kept": 23}
+{"label": "mm-s10", "test": "deep-follow", "time": "19:30:42", "depth": 32768, "wall": 5.826, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 61.3, "out": 512, "decode_tps": 94.9, "drafts": 472, "kept": 409}
+{"label": "mm-s10", "test": "team", "time": "19:31:01", "clients": 5, "wall": 19.19, "total_out": 1920, "aggregate_tps": 100.03, "per_request_decode": [20.6, 21.2, 20.8, 21.6, 22.2], "drafts": 1377, "kept": 1235}
+{"label": "mm-s19", "test": "check", "time": "19:33:17", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-s19", "test": "check", "time": "19:33:17", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-s19", "test": "check", "time": "19:33:18", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-s19", "test": "check", "time": "19:34:20", "q": "needle@32768", "ok": true, "answer": "58842768", "prefill_tps": 525.7}
+{"label": "mm-s19", "test": "code", "time": "19:34:27", "run": 0, "wall": 6.869, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 84.0, "out": 640, "decode_tps": 100.6, "drafts": 609, "kept": 514}
+{"label": "mm-s19", "test": "code", "time": "19:34:33", "run": 1, "wall": 5.994, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 23.1, "out": 640, "decode_tps": 107.7, "drafts": 565, "kept": 521}
+{"label": "mm-s19", "test": "code", "time": "19:34:39", "run": 2, "wall": 6.391, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.9, "out": 640, "decode_tps": 100.8, "drafts": 599, "kept": 512}
+{"label": "mm-s19", "test": "prose", "time": "19:34:50", "run": 0, "wall": 10.71, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 70.0, "out": 640, "decode_tps": 62.0, "drafts": 504, "kept": 361}
+{"label": "mm-s19", "test": "prose", "time": "19:35:01", "run": 1, "wall": 11.237, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 23.1, "out": 640, "decode_tps": 57.2, "drafts": 478, "kept": 328}
+{"label": "mm-s19", "test": "prose", "time": "19:35:12", "run": 2, "wall": 10.511, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 31.2, "out": 640, "decode_tps": 61.2, "drafts": 491, "kept": 356}
+{"label": "mm-s19", "test": "deep-cold", "time": "19:36:15", "depth": 32768, "wall": 62.852, "prompt": 32601, "cached": 0, "read": 32601, "prefill_tps": 526.8, "out": 48, "decode_tps": 55.7, "drafts": 41, "kept": 26}
+{"label": "mm-s19", "test": "deep-follow", "time": "19:36:20", "depth": 32768, "wall": 5.533, "prompt": 32671, "cached": 32648, "read": 23, "prefill_tps": 61.4, "out": 512, "decode_tps": 99.9, "drafts": 451, "kept": 414}
+{"label": "mm-s19", "test": "team", "time": "19:36:39", "clients": 5, "wall": 18.91, "total_out": 1920, "aggregate_tps": 101.51, "per_request_decode": [20.8, 22.5, 21.8, 20.8, 21.3], "drafts": 1362, "kept": 1234}
+{"label": "mm-s10-ht", "test": "team", "time": "19:39:32", "clients": 5, "wall": 19.64, "total_out": 1920, "aggregate_tps": 97.74, "per_request_decode": [20.5, 21.3, 21.6, 22.3, 21.9], "drafts": 1373, "kept": 1240}
+{"label": "mm-tp1-pipe", "test": "check", "time": "19:41:37", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-tp1-pipe", "test": "check", "time": "19:41:37", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-tp1-pipe", "test": "check", "time": "19:41:38", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-tp1-pipe", "test": "check", "time": "19:43:10", "q": "needle@32768", "ok": true, "answer": "10897528", "prefill_tps": 354.2}
+{"label": "mm-tp1-pipe", "test": "code", "time": "19:43:23", "run": 0, "wall": 12.844, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 56.5, "out": 640, "decode_tps": 52.9, "drafts": 614, "kept": 498}
+{"label": "mm-tp1-pipe", "test": "code", "time": "19:43:35", "run": 1, "wall": 11.282, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 24.2, "out": 640, "decode_tps": 57.0, "drafts": 587, "kept": 511}
+{"label": "mm-tp1-pipe", "test": "code", "time": "19:43:46", "run": 2, "wall": 11.545, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 25.3, "out": 640, "decode_tps": 55.7, "drafts": 580, "kept": 504}
+{"label": "mm-tp1-pipe", "test": "prose", "time": "19:44:03", "run": 0, "wall": 17.304, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 46.4, "out": 640, "decode_tps": 38.2, "drafts": 461, "kept": 334}
+{"label": "mm-tp1-pipe", "test": "prose", "time": "19:44:21", "run": 1, "wall": 17.069, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 24.4, "out": 640, "decode_tps": 37.6, "drafts": 487, "kept": 332}
+{"label": "mm-tp1-pipe", "test": "prose", "time": "19:44:37", "run": 2, "wall": 16.387, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 24.6, "out": 640, "decode_tps": 39.2, "drafts": 475, "kept": 343}
+{"label": "mm-tp1-pipe", "test": "deep-cold", "time": "19:46:10", "depth": 32768, "wall": 92.633, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 357.2, "out": 48, "decode_tps": 37.9, "drafts": 39, "kept": 27}
+{"label": "mm-tp1-pipe", "test": "deep-follow", "time": "19:46:20", "depth": 32768, "wall": 10.342, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 37.4, "out": 512, "decode_tps": 52.9, "drafts": 467, "kept": 407}
+{"label": "mm-tp1-pipe", "test": "team", "time": "19:46:55", "clients": 5, "wall": 35.4, "total_out": 1920, "aggregate_tps": 54.23, "per_request_decode": [11.0, 11.9, 11.9, 11.3, 11.3], "drafts": 1375, "kept": 1238}
+{"label": "mm-dd1", "test": "check", "time": "19:49:35", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-dd1", "test": "check", "time": "19:49:36", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-dd1", "test": "check", "time": "19:49:36", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-dd1", "test": "check", "time": "19:50:30", "q": "needle@32768", "ok": true, "answer": "35425871", "prefill_tps": 604.2}
+{"label": "mm-dd1", "test": "code", "time": "19:50:37", "run": 0, "wall": 6.991, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 84.4, "out": 640, "decode_tps": 98.6, "drafts": 633, "kept": 514}
+{"label": "mm-dd1", "test": "code", "time": "19:50:44", "run": 1, "wall": 6.092, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.3, "out": 640, "decode_tps": 106.0, "drafts": 570, "kept": 518}
+{"label": "mm-dd1", "test": "code", "time": "19:50:50", "run": 2, "wall": 6.151, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.3, "out": 640, "decode_tps": 104.8, "drafts": 574, "kept": 516}
+{"label": "mm-dd1", "test": "prose", "time": "19:51:00", "run": 0, "wall": 10.552, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 70.0, "out": 640, "decode_tps": 62.9, "drafts": 499, "kept": 366}
+{"label": "mm-dd1", "test": "prose", "time": "19:51:10", "run": 1, "wall": 10.114, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.9, "out": 640, "decode_tps": 63.6, "drafts": 455, "kept": 356}
+{"label": "mm-dd1", "test": "prose", "time": "19:51:21", "run": 2, "wall": 10.84, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 30.3, "out": 640, "decode_tps": 59.3, "drafts": 464, "kept": 330}
+{"label": "mm-dd1", "test": "deep-cold", "time": "19:52:16", "depth": 32768, "wall": 54.463, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 609.3, "out": 48, "decode_tps": 56.9, "drafts": 43, "kept": 27}
+{"label": "mm-dd1", "test": "deep-follow", "time": "19:52:21", "depth": 32768, "wall": 5.735, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 61.2, "out": 512, "decode_tps": 96.3, "drafts": 461, "kept": 409}
+{"label": "mm-dd1", "test": "team", "time": "19:52:40", "clients": 5, "wall": 18.97, "total_out": 1920, "aggregate_tps": 101.23, "per_request_decode": [20.5, 21.1, 22.7, 21.3, 21.8], "drafts": 1359, "kept": 1239}
+{"label": "mm-dd1-hf", "test": "check", "time": "19:54:56", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-dd1-hf", "test": "check", "time": "19:54:56", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-dd1-hf", "test": "check", "time": "19:54:57", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-dd1-hf", "test": "check", "time": "19:55:49", "q": "needle@32768", "ok": true, "answer": "11339959", "prefill_tps": 626.5}
+{"label": "mm-dd1-hf", "test": "code", "time": "19:55:56", "run": 0, "wall": 6.665, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 84.4, "out": 640, "decode_tps": 103.8, "drafts": 589, "kept": 521}
+{"label": "mm-dd1-hf", "test": "code", "time": "19:56:02", "run": 1, "wall": 6.154, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 21.7, "out": 640, "decode_tps": 105.0, "drafts": 570, "kept": 517}
+{"label": "mm-dd1-hf", "test": "code", "time": "19:56:08", "run": 2, "wall": 6.317, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 31.0, "out": 640, "decode_tps": 102.0, "drafts": 593, "kept": 515}
+{"label": "mm-dd1-hf", "test": "prose", "time": "19:56:20", "run": 0, "wall": 12.217, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 70.3, "out": 640, "decode_tps": 54.1, "drafts": 439, "kept": 303}
+{"label": "mm-dd1-hf", "test": "prose", "time": "19:56:31", "run": 1, "wall": 10.6, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.3, "out": 640, "decode_tps": 60.7, "drafts": 483, "kept": 350}
+{"label": "mm-dd1-hf", "test": "prose", "time": "19:56:41", "run": 2, "wall": 10.465, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 30.5, "out": 640, "decode_tps": 61.4, "drafts": 475, "kept": 354}
+{"label": "mm-dd1-hf", "test": "deep-cold", "time": "19:57:34", "depth": 32768, "wall": 52.659, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 630.2, "out": 48, "decode_tps": 58.7, "drafts": 40, "kept": 27}
+{"label": "mm-dd1-hf", "test": "deep-follow", "time": "19:57:40", "depth": 32768, "wall": 5.732, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 61.6, "out": 512, "decode_tps": 96.4, "drafts": 476, "kept": 413}
+{"label": "mm-dd1-hf", "test": "team", "time": "19:57:59", "clients": 5, "wall": 18.85, "total_out": 1920, "aggregate_tps": 101.84, "per_request_decode": [20.6, 21.4, 22.6, 21.4, 22.0], "drafts": 1360, "kept": 1246}
+{"label": "mm-nb", "test": "check", "time": "20:00:50", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-nb", "test": "check", "time": "20:00:51", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-nb", "test": "check", "time": "20:00:51", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-nb", "test": "check", "time": "20:01:39", "q": "needle@32768", "ok": true, "answer": "85580911", "prefill_tps": 683.4}
+{"label": "mm-nb", "test": "code", "time": "20:01:46", "run": 0, "wall": 6.635, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 97.2, "out": 640, "decode_tps": 103.3, "drafts": 611, "kept": 519}
+{"label": "mm-nb", "test": "code", "time": "20:01:52", "run": 1, "wall": 6.342, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.4, "out": 640, "decode_tps": 101.8, "drafts": 591, "kept": 512}
+{"label": "mm-nb", "test": "code", "time": "20:01:58", "run": 2, "wall": 5.955, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.5, "out": 640, "decode_tps": 108.3, "drafts": 567, "kept": 521}
+{"label": "mm-nb", "test": "prose", "time": "20:02:10", "run": 0, "wall": 11.526, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 72.7, "out": 640, "decode_tps": 57.4, "drafts": 495, "kept": 332}
+{"label": "mm-nb", "test": "prose", "time": "20:02:21", "run": 1, "wall": 10.865, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.6, "out": 640, "decode_tps": 59.2, "drafts": 479, "kept": 340}
+{"label": "mm-nb", "test": "prose", "time": "20:02:32", "run": 2, "wall": 10.906, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 31.0, "out": 640, "decode_tps": 58.9, "drafts": 479, "kept": 336}
+{"label": "mm-nb", "test": "deep-cold", "time": "20:03:20", "depth": 32768, "wall": 48.074, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 690.8, "out": 48, "decode_tps": 62.5, "drafts": 43, "kept": 29}
+{"label": "mm-nb", "test": "deep-follow", "time": "20:03:26", "depth": 32768, "wall": 5.862, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 63.5, "out": 512, "decode_tps": 93.8, "drafts": 464, "kept": 405}
+{"label": "mm-nb", "test": "team", "time": "20:03:45", "clients": 5, "wall": 19.13, "total_out": 1918, "aggregate_tps": 100.28, "per_request_decode": [20.7, 20.6, 21.5, 21.6, 22.2], "drafts": 1374, "kept": 1230}
+{"label": "mm-nb8", "test": "check", "time": "20:05:59", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-nb8", "test": "check", "time": "20:05:59", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-nb8", "test": "check", "time": "20:06:00", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-nb8", "test": "check", "time": "20:06:42", "q": "needle@32768", "ok": true, "answer": "75423767", "prefill_tps": 788.3}
+{"label": "mm-nb8", "test": "code", "time": "20:06:48", "run": 0, "wall": 6.87, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 97.3, "out": 640, "decode_tps": 99.5, "drafts": 607, "kept": 514}
+{"label": "mm-nb8", "test": "code", "time": "20:06:55", "run": 1, "wall": 6.259, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.6, "out": 640, "decode_tps": 103.2, "drafts": 584, "kept": 516}
+{"label": "mm-nb8", "test": "code", "time": "20:07:01", "run": 2, "wall": 6.705, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.8, "out": 640, "decode_tps": 96.1, "drafts": 608, "kept": 505}
+{"label": "mm-nb8", "test": "prose", "time": "20:07:13", "run": 0, "wall": 11.258, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 72.6, "out": 640, "decode_tps": 58.8, "drafts": 465, "kept": 337}
+{"label": "mm-nb8", "test": "prose", "time": "20:07:24", "run": 1, "wall": 11.096, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.2, "out": 640, "decode_tps": 58.0, "drafts": 440, "kept": 325}
+{"label": "mm-nb8", "test": "prose", "time": "20:07:35", "run": 2, "wall": 10.954, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 30.7, "out": 640, "decode_tps": 58.7, "drafts": 494, "kept": 342}
+{"label": "mm-nb8", "test": "deep-cold", "time": "20:08:17", "depth": 32768, "wall": 42.398, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 786.7, "out": 48, "decode_tps": 56.5, "drafts": 43, "kept": 26}
+{"label": "mm-nb8", "test": "deep-follow", "time": "20:08:23", "depth": 32768, "wall": 5.731, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 63.6, "out": 512, "decode_tps": 96.1, "drafts": 475, "kept": 412}
+{"label": "mm-nb8", "test": "team", "time": "20:08:42", "clients": 5, "wall": 19.26, "total_out": 1920, "aggregate_tps": 99.67, "per_request_decode": [20.5, 20.4, 21.2, 21.6, 22.0], "drafts": 1377, "kept": 1229}
+{"label": "mm-nb4", "test": "check", "time": "20:10:50", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "mm-nb4", "test": "check", "time": "20:10:51", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "mm-nb4", "test": "check", "time": "20:10:51", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "mm-nb4", "test": "check", "time": "20:11:31", "q": "needle@32768", "ok": true, "answer": "77364593", "prefill_tps": 820.3}
+{"label": "mm-nb4", "test": "code", "time": "20:11:38", "run": 0, "wall": 6.839, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 98.8, "out": 640, "decode_tps": 99.8, "drafts": 608, "kept": 514}
+{"label": "mm-nb4", "test": "code", "time": "20:11:44", "run": 1, "wall": 6.249, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.8, "out": 640, "decode_tps": 103.3, "drafts": 584, "kept": 516}
+{"label": "mm-nb4", "test": "code", "time": "20:11:51", "run": 2, "wall": 6.435, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.4, "out": 640, "decode_tps": 100.1, "drafts": 595, "kept": 510}
+{"label": "mm-nb4", "test": "prose", "time": "20:12:02", "run": 0, "wall": 11.225, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 72.6, "out": 640, "decode_tps": 59.0, "drafts": 465, "kept": 337}
+{"label": "mm-nb4", "test": "prose", "time": "20:12:13", "run": 1, "wall": 11.045, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.2, "out": 640, "decode_tps": 58.2, "drafts": 440, "kept": 325}
+{"label": "mm-nb4", "test": "prose", "time": "20:12:24", "run": 2, "wall": 10.928, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 30.3, "out": 640, "decode_tps": 58.8, "drafts": 494, "kept": 342}
+{"label": "mm-nb4", "test": "deep-cold", "time": "20:13:05", "depth": 32768, "wall": 40.683, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 818.9, "out": 48, "decode_tps": 62.4, "drafts": 40, "kept": 29}
+{"label": "mm-nb4", "test": "deep-follow", "time": "20:13:10", "depth": 32768, "wall": 5.76, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 63.6, "out": 512, "decode_tps": 95.6, "drafts": 490, "kept": 415}
+{"label": "mm-nb4", "test": "team", "time": "20:13:30", "clients": 5, "wall": 19.2, "total_out": 1920, "aggregate_tps": 99.99, "per_request_decode": [20.6, 20.5, 21.3, 22.1, 21.8], "drafts": 1361, "kept": 1231}
+{"label": "mm-nb4-128k", "test": "deep-cold", "time": "20:16:01", "depth": 131072, "wall": 140.862, "prompt": 129438, "cached": 0, "read": 129438, "prefill_tps": 928.2, "out": 48, "decode_tps": 48.1, "drafts": 35, "kept": 31}
+{"label": "mm-nb4-128k", "test": "deep-follow", "time": "20:16:10", "depth": 131072, "wall": 8.734, "prompt": 129508, "cached": 129485, "read": 23, "prefill_tps": 44.8, "out": 512, "decode_tps": 63.0, "drafts": 493, "kept": 407}
+{"label": "mm-nb4-mix", "test": "mix", "time": "20:17:25", "clients": 3, "depth": 32768, "read_wall": 58.45, "read_tps": 566.9, "read": 32600, "max_gap_s": [16.93, 28.6, 16.93], "events_during": [294, 233, 178], "events_per_s": 12.06, "alive": [true, true, true]}
+{"label": "mm-nb8-128k", "test": "deep-cold", "time": "20:21:46", "depth": 131072, "wall": 136.538, "prompt": 129438, "cached": 0, "read": 129438, "prefill_tps": 956.4, "out": 48, "decode_tps": 63.9, "drafts": 37, "kept": 30}
+{"label": "mm-nb8-128k", "test": "deep-follow", "time": "20:21:52", "depth": 131072, "wall": 6.112, "prompt": 129508, "cached": 129485, "read": 23, "prefill_tps": 63.7, "out": 512, "decode_tps": 90.7, "drafts": 481, "kept": 406}
+{"label": "mm-nb8-mix", "test": "mix", "time": "20:23:00", "clients": 3, "depth": 32768, "read_wall": 50.75, "read_tps": 655.9, "read": 32600, "max_gap_s": [27.24, 22.54, 27.36], "events_during": [38, 36, 23], "events_per_s": 1.91, "alive": [true, true, true]}
+{"label": "prod", "test": "check", "time": "20:30:32", "q": "What is 347 * 29? Reply with only the nu", "ok": true, "answer": "10063"}
+{"label": "prod", "test": "check", "time": "20:30:32", "q": "What is the capital of Australia? Reply ", "ok": true, "answer": "Canberra"}
+{"label": "prod", "test": "check", "time": "20:30:33", "q": "List the first ten prime numbers, separa", "ok": true, "answer": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29"}
+{"label": "prod", "test": "check", "time": "20:31:14", "q": "needle@32768", "ok": true, "answer": "32296570", "prefill_tps": 799.0}
+{"label": "prod", "test": "code", "time": "20:31:21", "run": 0, "wall": 6.852, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 100.2, "out": 640, "decode_tps": 99.5, "drafts": 612, "kept": 513}
+{"label": "prod", "test": "code", "time": "20:31:27", "run": 1, "wall": 6.439, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 22.8, "out": 640, "decode_tps": 100.2, "drafts": 574, "kept": 506}
+{"label": "prod", "test": "code", "time": "20:31:34", "run": 2, "wall": 6.387, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.6, "out": 640, "decode_tps": 100.9, "drafts": 599, "kept": 510}
+{"label": "prod", "test": "prose", "time": "20:31:45", "run": 0, "wall": 11.076, "prompt": 26, "cached": 0, "read": 26, "prefill_tps": 72.8, "out": 640, "decode_tps": 59.8, "drafts": 465, "kept": 337}
+{"label": "prod", "test": "prose", "time": "20:31:56", "run": 1, "wall": 10.92, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 22.8, "out": 640, "decode_tps": 58.9, "drafts": 440, "kept": 325}
+{"label": "prod", "test": "prose", "time": "20:32:06", "run": 2, "wall": 10.818, "prompt": 26, "cached": 25, "read": 1, "prefill_tps": 30.6, "out": 640, "decode_tps": 59.4, "drafts": 494, "kept": 342}
+{"label": "prod", "test": "deep-cold", "time": "20:32:48", "depth": 32768, "wall": 41.962, "prompt": 32601, "cached": 0, "read": 32601, "prefill_tps": 794.6, "out": 48, "decode_tps": 57.1, "drafts": 43, "kept": 27}
+{"label": "prod", "test": "deep-follow", "time": "20:32:54", "depth": 32768, "wall": 5.797, "prompt": 32671, "cached": 32648, "read": 23, "prefill_tps": 63.5, "out": 512, "decode_tps": 94.8, "drafts": 457, "kept": 406}
+{"label": "prod", "test": "team", "time": "20:33:13", "clients": 5, "wall": 19.12, "total_out": 1920, "aggregate_tps": 100.4, "per_request_decode": [20.8, 20.8, 21.6, 21.5, 22.2], "drafts": 1379, "kept": 1235}
+{"label": "prod-team6", "test": "team", "time": "20:33:48", "clients": 6, "wall": 23.97, "total_out": 2304, "aggregate_tps": 96.12, "per_request_decode": [16.2, 16.2, 16.2, 16.8, 17.2, 16.5], "drafts": 1216, "kept": 1122}
+{"label": "prod-128k", "test": "deep-cold", "time": "20:36:47", "depth": 131072, "wall": 168.408, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 776.4, "out": 48, "decode_tps": 40.2, "drafts": 34, "kept": 27}
+{"label": "prod-128k", "test": "deep-follow", "time": "20:36:58", "depth": 131072, "wall": 10.353, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 63.4, "out": 512, "decode_tps": 51.9, "drafts": 476, "kept": 384}
+{"label": "prod-256k", "test": "deep-cold", "time": "20:45:42", "depth": 262144, "wall": 513.193, "prompt": 257412, "cached": 0, "read": 257412, "prefill_tps": 504.2, "out": 48, "decode_tps": 27.2, "drafts": 36, "kept": 23}
+{"label": "prod-256k", "test": "deep-follow", "time": "20:45:52", "depth": 262144, "wall": 10.147, "prompt": 257482, "cached": 257459, "read": 23, "prefill_tps": 63.6, "out": 512, "decode_tps": 53.6, "drafts": 463, "kept": 399}
+{"label": "prod-mix", "test": "mix", "time": "20:47:09", "clients": 3, "depth": 32768, "read_wall": 59.72, "read_tps": 558.0, "read": 32600, "max_gap_s": [16.96, 16.96, 28.83], "events_during": [170, 172, 147], "events_per_s": 8.19, "alive": [true, true, true]}
+{"label": "c4-128k-a", "test": "deep-cold", "time": "20:51:58", "depth": 131072, "wall": 135.906, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 962.5, "out": 48, "decode_tps": 51.6, "drafts": 40, "kept": 25}
+{"label": "c4-128k-a", "test": "deep-follow", "time": "20:52:04", "depth": 131072, "wall": 6.218, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 63.7, "out": 512, "decode_tps": 89.2, "drafts": 483, "kept": 408}
+{"label": "c4-128k-b", "test": "deep-cold", "time": "20:54:47", "depth": 131072, "wall": 152.403, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 856.1, "out": 48, "decode_tps": 63.2, "drafts": 36, "kept": 28}
+{"label": "c4-128k-b", "test": "deep-follow", "time": "20:54:53", "depth": 131072, "wall": 5.88, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 63.6, "out": 512, "decode_tps": 94.7, "drafts": 450, "kept": 408}
+{"label": "c8-128k-a", "test": "deep-cold", "time": "20:59:22", "depth": 131072, "wall": 134.09, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 975.1, "out": 48, "decode_tps": 57.7, "drafts": 33, "kept": 27}
+{"label": "c8-128k-a", "test": "deep-follow", "time": "20:59:28", "depth": 131072, "wall": 5.881, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 63.7, "out": 512, "decode_tps": 94.8, "drafts": 482, "kept": 418}
+{"label": "c8-128k-b", "test": "deep-cold", "time": "21:02:04", "depth": 131072, "wall": 146.196, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 892.8, "out": 48, "decode_tps": 59.9, "drafts": 40, "kept": 28}
+{"label": "c8-128k-b", "test": "deep-follow", "time": "21:02:11", "depth": 131072, "wall": 6.419, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 63.7, "out": 512, "decode_tps": 85.9, "drafts": 457, "kept": 394}
+{"label": "c16b-128k-a", "test": "deep-cold", "time": "21:06:52", "depth": 131072, "wall": 147.594, "prompt": 129518, "cached": 0, "read": 129518, "prefill_tps": 885.2, "out": 48, "decode_tps": 56.1, "drafts": 44, "kept": 28}
+{"label": "c16b-128k-a", "test": "deep-follow", "time": "21:06:59", "depth": 131072, "wall": 6.12, "prompt": 129588, "cached": 129565, "read": 23, "prefill_tps": 61.7, "out": 512, "decode_tps": 90.8, "drafts": 464, "kept": 404}
+{"label": "c16b-128k-b", "test": "deep-cold", "time": "21:09:40", "depth": 131072, "wall": 150.53, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 867.0, "out": 48, "decode_tps": 59.4, "drafts": 40, "kept": 28}
+{"label": "c16b-128k-b", "test": "deep-follow", "time": "21:09:45", "depth": 131072, "wall": 5.616, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 61.4, "out": 512, "decode_tps": 99.6, "drafts": 448, "kept": 417}
+{"label": "seq-deep1", "test": "deep-cold", "time": "23:31:13", "depth": 131072, "wall": 138.149, "prompt": 129518, "cached": 0, "read": 129518, "prefill_tps": 946.4, "out": 48, "decode_tps": 57.0, "drafts": 39, "kept": 27}
+{"label": "seq-deep1", "test": "deep-follow", "time": "23:31:19", "depth": 131072, "wall": 5.967, "prompt": 129588, "cached": 129565, "read": 23, "prefill_tps": 63.6, "out": 512, "decode_tps": 92.9, "drafts": 483, "kept": 412}
+{"label": "seq-team6", "test": "team", "time": "23:31:55", "clients": 6, "wall": 25.24, "total_out": 2304, "aggregate_tps": 91.27, "per_request_decode": [15.9, 16.2, 15.8, 16.4, 17.1, 16.8], "drafts": 1231, "kept": 1122}
+{"label": "seq-deep2", "test": "deep-cold", "time": "23:34:24", "depth": 131072, "wall": 138.657, "prompt": 129517, "cached": 0, "read": 129517, "prefill_tps": 942.3, "out": 48, "decode_tps": 56.6, "drafts": 40, "kept": 27}
+{"label": "seq-deep2", "test": "deep-follow", "time": "23:34:30", "depth": 131072, "wall": 5.703, "prompt": 129587, "cached": 129564, "read": 23, "prefill_tps": 63.7, "out": 512, "decode_tps": 97.5, "drafts": 455, "kept": 414}
+{"label": "seq-code", "test": "code", "time": "23:34:47", "run": 0, "wall": 6.625, "prompt": 41, "cached": 0, "read": 41, "prefill_tps": 100.2, "out": 640, "decode_tps": 103.1, "drafts": 587, "kept": 515}
+{"label": "seq-code", "test": "code", "time": "23:34:54", "run": 1, "wall": 6.618, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 20.9, "out": 640, "decode_tps": 97.5, "drafts": 580, "kept": 500}
+{"label": "seq-code", "test": "code", "time": "23:35:00", "run": 2, "wall": 6.243, "prompt": 41, "cached": 40, "read": 1, "prefill_tps": 30.4, "out": 640, "decode_tps": 103.2, "drafts": 594, "kept": 514}
+{"label": "seq-code", "test": "deep-cold", "time": "23:35:42", "depth": 32768, "wall": 42.209, "prompt": 32600, "cached": 0, "read": 32600, "prefill_tps": 789.9, "out": 48, "decode_tps": 56.9, "drafts": 43, "kept": 27}
+{"label": "seq-code", "test": "deep-follow", "time": "23:35:48", "depth": 32768, "wall": 5.554, "prompt": 32670, "cached": 32647, "read": 23, "prefill_tps": 63.6, "out": 512, "decode_tps": 99.2, "drafts": 453, "kept": 413}
+{"label": "prod-256k-b", "test": "deep-cold", "time": "23:41:48", "depth": 262144, "wall": 291.715, "prompt": 257412, "cached": 0, "read": 257412, "prefill_tps": 887.5, "out": 48, "decode_tps": 53.5, "drafts": 39, "kept": 26}
+{"label": "prod-256k-b", "test": "deep-follow", "time": "23:41:54", "depth": 262144, "wall": 6.134, "prompt": 257482, "cached": 257459, "read": 23, "prefill_tps": 63.9, "out": 512, "decode_tps": 91.7, "drafts": 461, "kept": 411}
+{"label": "prod-mix-b", "test": "mix", "time": "23:43:10", "clients": 3, "depth": 32768, "read_wall": 59.15, "read_tps": 560.5, "read": 32601, "max_gap_s": [17.19, 17.07, 17.07], "events_during": [299, 236, 176], "events_per_s": 12.02, "alive": [true, true, true]}

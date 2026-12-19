@@ -2,7 +2,7 @@
   "exe": "/opt/gfx906/maya/build-hip/maya-ds4",
   "args": [
     "--pack",
-    "/opt/gfx906/models/DeepSeek-V4.1-Flash-1214-GGUF/UD-Q4_K_XL/maya-ds4",
+    "/opt/gfx906/models/DeepSeek-V4.1-Flash-1214-GGUF/Maya-M/maya-ds4",
     "--max-context",
     "1048576",
     "--tp",
@@ -23,7 +23,7 @@
     "16384"
   ],
   "cwd": "/opt/gfx906/maya",
-  "tokenizer": "/opt/gfx906/models/DeepSeek-V4.1-Flash-1214-GGUF/UD-Q4_K_XL/maya-ds4/tokenizer",
+  "tokenizer": "/opt/gfx906/models/DeepSeek-V4.1-Flash-1214-GGUF/Maya-M/maya-ds4/tokenizer",
   "backend": "hip",
   "model_name": "deepseek-v4.1-flash-1214",
   "gpu": [
@@ -78,5 +78,12 @@
     "MAYA_VRAM_RESERVE_SETUP_MB": "0"
   },
   "host": "127.0.0.1",
-  "log": "/opt/gfx906/maya/maya-deepseek-1214-hip.log"
+  "log": "/opt/gfx906/maya/maya-deepseek-1214-maya-m-hip.log",
+  "installer": {
+    "family": "deepseek",
+    "models_dir": "/opt/gfx906/models",
+    "quant": "DeepSeek-V4.1-Flash-1214",
+    "ds4_quant": "1214-maya-m",
+    "model_dir": "/opt/gfx906/models/DeepSeek-V4.1-Flash-1214-GGUF/Maya-M"
+  }
 }

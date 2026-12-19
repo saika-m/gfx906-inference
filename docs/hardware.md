@@ -31,8 +31,9 @@ cat /sys/class/drm/card*/device/hwmon/hwmon*/power1_cap   # 150000000 on each MI
 ```
 
 What the cap costs: on Maya v1.2.21, a 32K-token cold read ran at 413 tokens/s at 225 W and about 300 tokens/s at
-150 W. Decode is bound by memory and PCIe traffic and is barely affected. On 200–240 V the PSUs carry the full
-225 W per card.
+150 W. Decode with UD-Q4_K_XL is bound by memory and PCIe traffic and is barely affected. Maya-M keeps every expert
+in VRAM, so its decode waits on the GPUs themselves; all Maya-M numbers here are at 150 W. On 200–240 V the PSUs
+carry the full 225 W per card.
 
 ## A card that dropped off the bus
 

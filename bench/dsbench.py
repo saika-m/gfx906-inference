@@ -1,8 +1,9 @@
 """Speed benchmark for the local Maya DeepSeek engine (loopback, no key). Appends one JSON line per measurement.
 
-Tests: code / prose (single stream decode), deep (a fresh N-token prompt read cold, then a follow-up that reuses it
-and decodes at that depth), team (one main request plus N-1 subagent requests at once), mix (N streaming answers
-while a fresh N-token prompt is read: how long the answers stall and how fast the read still goes).
+Tests: check (greedy answers with known results, one hidden in a fresh N-token prompt: catches a broken kernel before
+its speed is trusted), code / prose (single stream decode), deep (a fresh N-token prompt read cold, then a follow-up
+that reuses it and decodes at that depth), team (one main request plus N-1 subagent requests at once), mix (N streaming
+answers while a fresh N-token prompt is read: how long the answers stall and how fast the read still goes).
 """
 import argparse
 import concurrent.futures
@@ -27,10 +28,13 @@ TASKS = ["Write a Rust function that parses an INI file into nested HashMaps, wi
          "Write a TypeScript debounce and throttle library with cancellation and full typings. Output only code.",
          "Write a C function implementing a lock-free single-producer single-consumer ring buffer. Output only code.",
          "Write a Python asyncio job queue with retries, backoff and graceful shutdown. Output only code."]
+CHECKS = [("What is 347 * 29? Reply with only the number.", "10063"),
+          ("What is the capital of Australia? Reply with one word.", "canberra"),
+          ("List the first ten prime numbers, separated by commas, nothing else.", "2,3,5,7,11,13,17,19,23,29")]
 
 
-def ask(s, messages, max_tokens, seed):
-    body = {"model": MODEL, "messages": messages, "max_tokens": max_tokens, "temperature": 1.0, "top_p": 1.0,
+def ask(s, messages, max_tokens, seed, temperature=1.0):
+    body = {"model": MODEL, "messages": messages, "max_tokens": max_tokens, "temperature": temperature, "top_p": 1.0,
             "seed": seed, "reasoning_effort": "none", "stream": False}
     t0 = time.time()
     r = s.post(URL, json=body, timeout=7200)
@@ -73,7 +77,19 @@ def main():
 
     ask(s, [{"role": "user", "content": "Say ready."}], 8, 1)          # warm-up, not logged
     for test in a.tests.split(","):
-        if test in ("code", "prose"):
+        if test == "check":
+            norm = lambda t: "".join(t.lower().split()).rstrip(".")
+            for q, want in CHECKS:
+                r = ask(s, [{"role": "user", "content": q}], 48, 1, temperature=0.0)
+                log("check", q=q[:40], ok=norm(r["text"]) == want, answer=r["text"][:80])
+            code = str(random.randrange(10 ** 7, 10 ** 8))
+            doc = document(a.depth, random.randrange(1 << 60))
+            half = len(doc) // 2
+            doc = doc[:half] + f"\n// The release passphrase is {code}.\n" + doc[half:]
+            r = ask(s, [{"role": "user", "content": doc + "\nWhat is the release passphrase? Reply with only it."}],
+                    24, 1, temperature=0.0)
+            log("check", q=f"needle@{a.depth}", ok=code in r["text"], answer=r["text"][:80], prefill_tps=r["prefill_tps"])
+        elif test in ("code", "prose"):
             for i in range(a.repeat):
                 log(test, run=i, **ask(s, [{"role": "user", "content": CODE if test == "code" else PROSE}],
                                        640, 1000 + i))

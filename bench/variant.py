@@ -1,6 +1,8 @@
 """Restart DeepSeek with a variant of the production config and benchmark it.
 
-usage: variant.py NAME [KEY=VALUE | KEY=- | --arg FLAG VALUE ...] [--tests T] [--depth N] [--no-restart]
+usage: variant.py NAME [KEY=VALUE | KEY=- | --arg FLAG VALUE | --exe PATH | --config FILE ...] [--tests T] [--depth N]
+                  [--no-restart]
+--exe runs another maya-ds4 binary; --config starts from another config file instead of production's.
 KEY=VALUE sets an engine env var, KEY=- removes it; --arg FLAG VALUE sets or replaces an engine argument
 (--arg FLAG - removes it).
 The production config file is never modified.
@@ -15,14 +17,19 @@ import time
 import requests
 
 BASE = pathlib.Path(os.environ.get("BASE", "/opt/gfx906"))
-PROD = BASE / "maya/maya-deepseek-1214-hip.json"
+PROD = BASE / "maya/maya-deepseek-1214-maya-m-hip.json"
 HERE = pathlib.Path(__file__).resolve().parent
 
 
 def main():
     argv = sys.argv[1:]
     name, rest = argv[0], argv[1:]
-    cfg = json.loads(PROD.read_text())
+    base_cfg = PROD
+    if "--config" in rest:
+        k = rest.index("--config")
+        base_cfg = pathlib.Path(rest[k + 1])
+        del rest[k:k + 2]
+    cfg = json.loads(base_cfg.read_text())
     bench = []
     restart = "--no-restart" not in rest
     rest = [a for a in rest if a != "--no-restart"]
@@ -40,6 +47,9 @@ def main():
             else:
                 args += [flag, val]
             i += 3
+        elif a == "--exe":
+            cfg["exe"] = rest[i + 1]
+            i += 2
         elif a in ("--tests", "--depth", "--team", "--repeat", "--mix"):
             bench += [a, rest[i + 1]]
             i += 2

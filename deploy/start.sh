@@ -2,12 +2,12 @@
 # Start DeepSeek-V4.1-Flash-1214 on 8x MI60 as a systemd user service (unit deepseek-1214).
 #
 #   ./start.sh [SLOTS]     SLOTS = conversations served at once, 1-6 (default 6)
-#   MAYA_CONFIG=other.json ./start.sh 6
+#   MAYA_CONFIG=$BASE/maya/maya-deepseek-1214-ud-q4_k_xl-hip.json ./start.sh 6     # the Q4 quant instead of Maya-M
 #
 # Layout under $BASE (default: this script's directory):
 #   rocm/                 TheRock ROCm for gfx906, unpacked (no system install)
 #   maya/                 Project Maya checkout with build-hip/maya-ds4 and its .venv
-#   models/DeepSeek-V4.1-Flash-1214-GGUF/{UD-Q4_K_XL,Engram-Q6_K,dspark,vision}/
+#   models/DeepSeek-V4.1-Flash-1214-GGUF/{Maya-M,UD-Q4_K_XL,Engram-Q6_K,dspark,vision}/
 #   slots/                saved conversation states (kept across restarts)
 #   bin/vmtouch           or any vmtouch on PATH
 set -euo pipefail
@@ -37,7 +37,7 @@ caps_ok || { echo "MI60 power caps are missing or above ${max_watts} W (systemct
 if [[ ${1:-} != --run ]]; then
     slots=${1:-6}
     [[ $slots =~ ^[1-6]$ ]] || { echo "usage: $0 [1-6]" >&2; exit 2; }
-    config=${MAYA_CONFIG:-$base/maya/maya-deepseek-1214-hip.json}
+    config=${MAYA_CONFIG:-$base/maya/maya-deepseek-1214-maya-m-hip.json}
     test -s "$config" || { echo "Missing config: $config" >&2; exit 1; }
     # TimeoutStopSec leaves time for the engine to save the open conversations to slots/.
     exec systemd-run --user --collect --unit=deepseek-1214 --service-type=exec \
@@ -59,14 +59,26 @@ mkdir -p "$MAYA_DS4_SLOT_DIR" "$base/cache" "$run"
 # Lock the Engram tables, model shards and drafter in the page cache, one vmtouch per file so each lock stays under
 # the per-process memlock limit (the largest file is 81 GB; check with: systemctl --user show -p DefaultLimitMEMLOCK).
 # Maya reads these same pages, so:
-#   - a restart loads in about 2.5 minutes instead of re-reading 463 GB from spinning disks (over an hour),
-#   - the experts lent to long prompts (MAYA_DS4_TP_BORROW) come back from RAM, never from the disk.
-# The first start after boot reads every file once. The engine needs about 100 GB of RAM on top of the locked files.
+#   - a restart loads in about 2 minutes instead of re-reading 300-460 GB from spinning disks (over an hour),
+#   - experts lent to long prompts (MAYA_DS4_TP_BORROW, Q4 config) come back from RAM, never from the disk.
+# The first start after boot reads every file once.
 models="$base/models/DeepSeek-V4.1-Flash-1214-GGUF"
 tables=("$models"/Engram-Q6_K/*.gguf)
-shards=("$models"/UD-Q4_K_XL/*.gguf)
+# The model's own shards sit in the folder above the config's --pack index: Maya-M/ (4 shards) or UD-Q4_K_XL/ (8).
+pack=$(python3 -c 'import json, sys
+a = json.load(open(sys.argv[1]))["args"]
+print(a[a.index("--pack") + 1])' "$config")
+quant=$(dirname "$pack")
+shopt -s nullglob
+shards=("$quant"/*.gguf)
+shopt -u nullglob
+case $(basename "$quant") in
+    UD-Q4_K_XL) want=8 ;;   # unsloth's shard 8 holds only Engram tables; Engram-Q6_K replaces it
+    Maya-M) want=4 ;;       # Maya-M's shards 5-6 are the same Engram tables
+    *) want=${#shards[@]} ;;
+esac
 [[ ${#tables[@]} == 2 ]] || { echo 'Expected both Q6_K Engram tables' >&2; exit 1; }
-[[ ${#shards[@]} == 8 ]] || { echo 'Expected the eight model shards (shard 8 is replaced by Engram-Q6_K)' >&2; exit 1; }
+((${#shards[@]} > 0 && ${#shards[@]} == want)) || { echo "Expected $want model shards in $quant" >&2; exit 1; }
 i=0
 for f in "${tables[@]}" "${shards[@]}" "$models/dspark/dspark-xs2.bin"; do
     pidfile="$run/lock-$i.pid"
